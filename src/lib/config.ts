@@ -1,0 +1,22 @@
+import type { LatLng, PaymentMethod } from "./types";
+
+export const DEFAULT_LOCATION: LatLng = { lat: 4.6761, lng: -74.0486 };
+
+export const RESERVATION_MARGIN_MIN = 5;
+
+/** COP. Se cobra al reservar y se descuenta del total si llegas a cargar. */
+export const RESERVATION_FEE = 2000;
+
+export const AVERAGE_CITY_SPEED_KMH = 22;
+
+/** Batería de referencia para estimar el % de carga en la simulación. */
+export const DEMO_BATTERY_KWH = 60;
+
+/** En la simulación, 1 segundo real equivale a este número de segundos de carga. */
+export const CHARGING_TIME_SCALE = 60;
+
+export const PAYMENT_METHODS: PaymentMethod[] = [
+  { id: "visa", label: "Visa", detail: "•••• 4242" },
+  { id: "nequi", label: "Nequi", detail: "300 •••• 1234" },
+  { id: "pse", label: "PSE", detail: "Bancolombia" },
+];

@@ -1,0 +1,188 @@
+"use client";
+
+import { ChevronDown, ChevronUp, LocateFixed, Zap } from "lucide-react";
+import dynamic from "next/dynamic";
+import { useMemo, useState } from "react";
+import { DEFAULT_FILTERS, applyFilters, type StationView } from "@/lib/filters";
+import { OPERATORS_BY_ID } from "@/lib/stations";
+import type { Connector } from "@/lib/types";
+import { AppStateProvider, useAppDispatch, useAppState } from "./app-state";
+import { FilterPanel } from "./FilterPanel";
+import { useLiveAvailability, useReservationExpiry } from "./hooks";
+import { ReserveSheet } from "./ReserveSheet";
+import { SessionPanel } from "./SessionPanel";
+import { StationDetail } from "./StationDetail";
+import { StationList } from "./StationList";
+
+const StationMap = dynamic(() => import("./StationMap"), {
+  ssr: false,
+  loading: () => <div className="h-full w-full animate-pulse bg-gray-100" />,
+});
+
+const operatorName = (id: string) => OPERATORS_BY_ID[id]?.name ?? "";
+
+export default function OneChargeApp() {
+  return (
+    <AppStateProvider>
+      <AppShell />
+    </AppStateProvider>
+  );
+}
+
+function AppShell() {
+  const { stations, filters, selectedStationId, userLocation, locatedByGps, session } = useAppState();
+  const dispatch = useAppDispatch();
+  const [reserving, setReserving] = useState<{ stationId: string; connectorId: string } | null>(null);
+  const [sheetExpanded, setSheetExpanded] = useState(false);
+  const [locating, setLocating] = useState(false);
+  const [locationError, setLocationError] = useState<string | null>(null);
+
+  useLiveAvailability();
+  useReservationExpiry();
+
+  const reservedStationId =
+    session.phase === "reserved" || session.phase === "charging" ? session.stationId : null;
+
+  const views = useMemo(
+    () => applyFilters(stations, filters, userLocation, operatorName),
+    [stations, filters, userLocation],
+  );
+
+  /** Las estaciones seleccionadas o reservadas se muestran aunque los filtros las oculten. */
+  const unfilteredView = (id: string | null): StationView | null => {
+    if (!id) return null;
+    const station = stations.find((s) => s.id === id);
+    if (!station) return null;
+    return (
+      views.find((v) => v.station.id === id) ??
+      applyFilters([station], { ...DEFAULT_FILTERS, sort: filters.sort }, userLocation, operatorName)[0] ??
+      null
+    );
+  };
+
+  const selectedView = unfilteredView(selectedStationId);
+  const reservedView = unfilteredView(reservedStationId);
+  const mapViews =
+    reservedView && !views.includes(reservedView) ? [...views, reservedView] : views;
+  const availableStations = views.filter((v) => v.availableCount > 0).length;
+
+  function selectStation(id: string) {
+    dispatch({ type: "select", stationId: id });
+    setSheetExpanded(true);
+  }
+
+  function openReserve(connector: Connector) {
+    if (selectedStationId) setReserving({ stationId: selectedStationId, connectorId: connector.id });
+  }
+
+  function locate() {
+    if (!navigator.geolocation) {
+      setLocationError("Tu navegador no permite obtener la ubicación.");
+      return;
+    }
+    setLocating(true);
+    setLocationError(null);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setLocating(false);
+        dispatch({ type: "setLocation", location: { lat: pos.coords.latitude, lng: pos.coords.longitude } });
+      },
+      () => {
+        setLocating(false);
+        setLocationError("No pudimos obtener tu ubicación. Usamos Parque 93, Bogotá.");
+      },
+      { enableHighAccuracy: true, timeout: 10_000 },
+    );
+  }
+
+  return (
+    <div className="relative h-dvh w-full overflow-hidden md:flex">
+      <aside
+        className={`absolute inset-x-0 bottom-0 z-20 flex flex-col rounded-t-3xl bg-white shadow-[0_-8px_30px_rgba(0,0,0,0.12)] transition-[max-height] duration-300 md:static md:h-full md:max-h-none md:w-[420px] md:shrink-0 md:rounded-none md:border-r md:border-gray-200 md:shadow-none ${
+          sheetExpanded ? "max-h-[78dvh]" : "max-h-[46dvh]"
+        }`}
+      >
+        <button
+          type="button"
+          onClick={() => setSheetExpanded((e) => !e)}
+          className="flex w-full justify-center pt-2 text-gray-400 md:hidden"
+          aria-label={sheetExpanded ? "Contraer lista" : "Expandir lista"}
+        >
+          {sheetExpanded ? <ChevronDown className="h-5 w-5" /> : <ChevronUp className="h-5 w-5" />}
+        </button>
+
+        <header className="space-y-3 border-b border-gray-100 px-4 pb-3 pt-1 md:pt-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white">
+                <Zap className="h-5 w-5 fill-white" />
+              </span>
+              <div>
+                <h1 className="text-lg font-bold leading-tight">OneCharge</h1>
+                <p className="text-xs text-gray-500">Todos los cargadores, una sola app</p>
+              </div>
+            </div>
+            <p className="text-right text-xs text-gray-500">
+              <span className="block text-base font-bold text-gray-900">{availableStations}</span>
+              con cupo ahora
+            </p>
+          </div>
+          {!selectedView && <FilterPanel onFocusSearch={() => setSheetExpanded(true)} />}
+        </header>
+
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          {selectedView ? (
+            <StationDetail view={selectedView} onReserve={openReserve} />
+          ) : (
+            <StationList views={views} reservedStationId={reservedStationId} />
+          )}
+        </div>
+
+        <p className="hidden border-t border-gray-100 px-4 py-2 text-[11px] text-gray-400 md:block">
+          Prototipo con datos de demostración. Operadores y precios ficticios.
+        </p>
+      </aside>
+
+      <main className="relative isolate h-full md:flex-1">
+        <StationMap
+          views={mapViews}
+          selectedId={selectedStationId}
+          reservedStationId={reservedStationId}
+          userLocation={userLocation}
+          onSelect={selectStation}
+        />
+
+        <div className="absolute bottom-[calc(46dvh+0.75rem)] right-3 z-[500] flex flex-col items-end gap-2 md:bottom-auto md:top-3">
+          <button
+            type="button"
+            onClick={locate}
+            disabled={locating}
+            className="flex items-center gap-1.5 rounded-full bg-white px-3 py-2 text-sm font-medium shadow-md hover:bg-gray-50"
+          >
+            <LocateFixed className={`h-4 w-4 ${locatedByGps ? "text-blue-600" : "text-gray-600"}`} />
+            {locating ? "Buscando…" : "Mi ubicación"}
+          </button>
+          {locationError && (
+            <p className="max-w-56 rounded-lg bg-white px-3 py-2 text-xs text-gray-600 shadow-md">{locationError}</p>
+          )}
+        </div>
+      </main>
+
+      {session.phase !== "idle" && (
+        <div className="pointer-events-none absolute inset-x-0 top-3 z-30 flex justify-center px-3 md:bottom-6 md:left-[420px] md:top-auto">
+          <div className="pointer-events-auto w-full max-w-md">
+            <SessionPanel />
+          </div>
+        </div>
+      )}
+
+      {reserving && (
+        <ReserveSheet
+          stationId={reserving.stationId}
+          connectorId={reserving.connectorId}
+          onClose={() => setReserving(null)}
+        />
+      )}
+    </div>
+  );
+}
