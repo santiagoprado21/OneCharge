@@ -4,7 +4,8 @@ import { createContext, useContext, useEffect, useReducer, type Dispatch, type R
 import { chargingProgress } from "@/lib/charging";
 import { DEFAULT_LOCATION, PAYMENT_METHODS, RESERVATION_FEE, RESERVATION_MARGIN_MIN } from "@/lib/config";
 import { DEFAULT_FILTERS, type Filters } from "@/lib/filters";
-import { OPERATORS_BY_ID, createSeedStations } from "@/lib/stations";
+import { connectorLabel } from "@/lib/format";
+import { OPERATORS_BY_ID, createStations } from "@/lib/stations";
 import type { ConnectorStatus, LatLng, Session, Station } from "@/lib/types";
 
 export interface AppState {
@@ -37,7 +38,7 @@ export type Action =
   | { type: "finishCharging"; now: number }
   | { type: "dismissSession" };
 
-const STORAGE_KEY = "onecharge:v1";
+const STORAGE_KEY = "onecharge:session:v2";
 
 function setConnectorStatus(stations: Station[], connectorId: string, status: ConnectorStatus): Station[] {
   return stations.map((s) =>
@@ -157,7 +158,7 @@ export function appReducer(state: AppState, action: Action): AppState {
           receipt: {
             stationName: station.name,
             operatorName: OPERATORS_BY_ID[station.operatorId]?.name ?? "",
-            connectorLabel: `${connector.type} · ${connector.powerKw} kW`,
+            connectorLabel: connectorLabel(connector),
             energyKwh: progress.energyKwh,
             pricePerKwh: connector.pricePerKwh,
             energyCost,
@@ -177,23 +178,30 @@ export function appReducer(state: AppState, action: Action): AppState {
   }
 }
 
+function loadSession(): Session {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    return saved ? (JSON.parse(saved) as Session) : { phase: "idle" };
+  } catch {
+    return { phase: "idle" };
+  }
+}
+
 function initialState(): AppState {
   const fresh: AppState = {
-    stations: createSeedStations(),
+    stations: createStations(),
     filters: DEFAULT_FILTERS,
     selectedStationId: null,
     userLocation: DEFAULT_LOCATION,
     locatedByGps: false,
     session: { phase: "idle" },
   };
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (!saved) return fresh;
-    const parsed = JSON.parse(saved) as Pick<AppState, "stations" | "session">;
-    return { ...fresh, stations: parsed.stations, session: parsed.session };
-  } catch {
-    return fresh;
-  }
+  const session = loadSession();
+  if (session.phase !== "reserved" && session.phase !== "charging") return { ...fresh, session };
+  // La reserva o carga guardada solo se recupera si el conector sigue existiendo en los datos actuales.
+  if (!findConnector(fresh.stations, session.stationId, session.connectorId)) return fresh;
+  const status = session.phase === "reserved" ? "reservado" : "ocupado";
+  return { ...fresh, session, stations: setConnectorStatus(fresh.stations, session.connectorId, status) };
 }
 
 const StateContext = createContext<AppState | null>(null);
@@ -203,8 +211,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(appReducer, undefined, initialState);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ stations: state.stations, session: state.session }));
-  }, [state.stations, state.session]);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state.session));
+  }, [state.session]);
 
   return (
     <StateContext.Provider value={state}>

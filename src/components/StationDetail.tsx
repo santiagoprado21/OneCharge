@@ -1,9 +1,9 @@
 "use client";
 
-import { ChevronLeft, Clock, MapPin, Navigation, Plug, Star } from "lucide-react";
+import { ChevronLeft, Clock, ExternalLink, Info, MapPin, Navigation, Plug } from "lucide-react";
 import { etaMinutes, directionsUrl } from "@/lib/geo";
 import type { StationView } from "@/lib/filters";
-import { formatCop, formatKm, formatPower } from "@/lib/format";
+import { connectorLabel, formatCop, formatKm } from "@/lib/format";
 import type { Connector } from "@/lib/types";
 import { sessionConnectorId, useAppDispatch, useAppState } from "./app-state";
 import { OperatorBadge, SpeedBadge, StatusBadge } from "./ui";
@@ -37,39 +37,55 @@ export function StationDetail({ view, onReserve }: Props) {
         <div>
           <OperatorBadge operatorId={station.operatorId} />
           <h2 className="text-xl font-bold text-gray-900">{station.name}</h2>
-          <p className="flex items-center gap-1 text-sm text-gray-500">
-            <MapPin className="h-3.5 w-3.5" /> {station.address}
-          </p>
+          {station.address && (
+            <p className="flex items-center gap-1 text-sm text-gray-500">
+              <MapPin className="h-3.5 w-3.5" /> {station.address}
+            </p>
+          )}
         </div>
 
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-gray-600">
           <span className="flex items-center gap-1">
             <Navigation className="h-3.5 w-3.5" /> {formatKm(distanceKm)} · ~{etaMinutes(distanceKm)} min
           </span>
-          <span className="flex items-center gap-1">
-            <Clock className="h-3.5 w-3.5" /> {station.hours}
-          </span>
-          <span className="flex items-center gap-1">
-            <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" /> {station.rating.toFixed(1)}
-          </span>
-        </div>
-
-        <div className="flex flex-wrap gap-1.5">
-          {station.amenities.map((a) => (
-            <span key={a} className="rounded-md bg-gray-100 px-2 py-0.5 text-xs text-gray-600">
-              {a}
+          {station.hours && (
+            <span className="flex items-center gap-1">
+              <Clock className="h-3.5 w-3.5" /> {station.hours}
             </span>
-          ))}
+          )}
         </div>
 
-        <a
-          href={directionsUrl(station)}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-emerald-700"
-        >
-          <Navigation className="h-4 w-4" /> Cómo llegar
-        </a>
+        <div className="flex flex-wrap gap-x-4 gap-y-1">
+          <a
+            href={directionsUrl(station)}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-emerald-700"
+          >
+            <Navigation className="h-4 w-4" /> Cómo llegar
+          </a>
+          <a
+            href={station.source.url}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-800"
+          >
+            <ExternalLink className="h-3.5 w-3.5" /> Fuente: {station.source.name}
+          </a>
+        </div>
+
+        {station.usageCost && (
+          <p className="rounded-lg bg-gray-50 px-3 py-2 text-sm text-gray-700">
+            <span className="font-medium">Tarifa reportada:</span> {station.usageCost}
+          </p>
+        )}
+
+        {!station.connectorsVerified && (
+          <p className="flex gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+            <Info className="h-4 w-4 shrink-0" />
+            Esta estación no publica sus conectores ni su potencia. Confirma con el operador antes de ir.
+          </p>
+        )}
 
         <div>
           <h3 className="mb-2 text-sm font-semibold text-gray-900">Conectores</h3>
@@ -89,9 +105,12 @@ export function StationDetail({ view, onReserve }: Props) {
                       <Plug className="h-5 w-5 text-gray-500" />
                       <div>
                         <p className="font-semibold text-gray-900">
-                          {c.type} · {formatPower(c.powerKw)}
+                          {connectorLabel(c)}
                         </p>
-                        <p className="text-sm text-gray-600">{formatCop(c.pricePerKwh)} / kWh</p>
+                        <p className="text-sm text-gray-600">
+                          {c.priceEstimated ? "~" : ""}
+                          {formatCop(c.pricePerKwh)} / kWh{c.priceEstimated ? " (estimado)" : ""}
+                        </p>
                       </div>
                     </div>
                     <div className="flex flex-col items-end gap-1">
@@ -116,6 +135,9 @@ export function StationDetail({ view, onReserve }: Props) {
           {view.matching.length < station.connectors.length && (
             <p className="mt-2 text-xs text-gray-500">Los conectores atenuados no cumplen tus filtros.</p>
           )}
+          <p className="mt-2 text-xs text-gray-400">
+            La disponibilidad es simulada: el operador todavía no comparte su estado en vivo.
+          </p>
         </div>
       </div>
     </div>

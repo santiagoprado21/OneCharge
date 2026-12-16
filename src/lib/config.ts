@@ -1,6 +1,7 @@
+import { CITY } from "./stations";
 import type { LatLng, PaymentMethod } from "./types";
 
-export const DEFAULT_LOCATION: LatLng = { lat: 4.6761, lng: -74.0486 };
+export const DEFAULT_LOCATION: LatLng = CITY.center;
 
 export const RESERVATION_MARGIN_MIN = 5;
 
@@ -14,6 +15,9 @@ export const DEMO_BATTERY_KWH = 60;
 
 /** En la simulación, 1 segundo real equivale a este número de segundos de carga. */
 export const CHARGING_TIME_SCALE = 60;
+
+/** Potencia que asume la simulación cuando la fuente no publica la del conector (AC típica). */
+export const SIMULATION_FALLBACK_KW = 7.4;
 
 export const PAYMENT_METHODS: PaymentMethod[] = [
   { id: "visa", label: "Visa", detail: "•••• 4242" },

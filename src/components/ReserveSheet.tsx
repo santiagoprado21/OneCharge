@@ -4,7 +4,7 @@ import { CreditCard, Info, Timer, X } from "lucide-react";
 import { useState } from "react";
 import { DEMO_BATTERY_KWH, PAYMENT_METHODS, RESERVATION_FEE, RESERVATION_MARGIN_MIN } from "@/lib/config";
 import { distanceKm, etaMinutes } from "@/lib/geo";
-import { formatCop, formatPower } from "@/lib/format";
+import { connectorLabel, formatCop } from "@/lib/format";
 import { findConnector, useAppDispatch, useAppState } from "./app-state";
 import { OperatorBadge, SpeedBadge } from "./ui";
 
@@ -57,9 +57,12 @@ export function ReserveSheet({ stationId, connectorId, onClose }: Props) {
         <div className="mb-4 flex items-center justify-between rounded-xl bg-gray-50 p-3">
           <div>
             <p className="font-semibold">
-              {connector.type} · {formatPower(connector.powerKw)}
+              {connectorLabel(connector)}
             </p>
-            <p className="text-sm text-gray-600">{formatCop(connector.pricePerKwh)} / kWh</p>
+            <p className="text-sm text-gray-600">
+              {connector.priceEstimated ? "~" : ""}
+              {formatCop(connector.pricePerKwh)} / kWh{connector.priceEstimated ? " (estimado)" : ""}
+            </p>
           </div>
           <SpeedBadge powerKw={connector.powerKw} />
         </div>

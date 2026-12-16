@@ -1,4 +1,4 @@
-export type ConnectorType = "Tipo 2" | "CCS2" | "CHAdeMO" | "J1772";
+export type ConnectorType = "Tipo 2" | "CCS2" | "CCS1" | "CHAdeMO" | "J1772" | "GB/T" | "Sin datos";
 
 export type ConnectorStatus =
   | "disponible"
@@ -17,22 +17,32 @@ export interface Operator {
 export interface Connector {
   id: string;
   type: ConnectorType;
-  powerKw: number;
+  /** null cuando la fuente no publica la potencia. */
+  powerKw: number | null;
   /** COP por kWh */
   pricePerKwh: number;
+  priceEstimated: boolean;
   status: ConnectorStatus;
+}
+
+export interface DataSource {
+  name: string;
+  url: string;
 }
 
 export interface Station {
   id: string;
   name: string;
   operatorId: string;
-  address: string;
+  address: string | null;
   lat: number;
   lng: number;
-  hours: string;
-  amenities: string[];
-  rating: number;
+  hours: string | null;
+  /** Tarifa tal como la reporta la fuente, en texto libre. */
+  usageCost: string | null;
+  /** false cuando la fuente no publica los conectores y se muestra uno genérico. */
+  connectorsVerified: boolean;
+  source: DataSource;
   connectors: Connector[];
 }
 

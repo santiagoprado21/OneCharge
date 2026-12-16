@@ -1,4 +1,4 @@
-import { CHARGING_TIME_SCALE, DEMO_BATTERY_KWH } from "./config";
+import { CHARGING_TIME_SCALE, DEMO_BATTERY_KWH, SIMULATION_FALLBACK_KW } from "./config";
 
 const TAPER_SOC = 80;
 const TAPER_FACTOR = 0.35;
@@ -12,11 +12,12 @@ export interface ChargingProgress {
 
 /** Simula la carga: potencia completa hasta 80 % y luego reducida, como en la vida real. */
 export function chargingProgress(
-  powerKw: number,
+  connectorPowerKw: number | null,
   startSoc: number,
   startedAt: number,
   now: number,
 ): ChargingProgress {
+  const powerKw = connectorPowerKw ?? SIMULATION_FALLBACK_KW;
   const elapsedH = (Math.max(0, now - startedAt) / 3_600_000) * CHARGING_TIME_SCALE;
   const kwhPerSoc = DEMO_BATTERY_KWH / 100;
 

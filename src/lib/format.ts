@@ -1,3 +1,5 @@
+import type { Connector } from "./types";
+
 const cop = new Intl.NumberFormat("es-CO", {
   style: "currency",
   currency: "COP",
@@ -12,8 +14,13 @@ export function formatKm(km: number): string {
   return km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1)} km`;
 }
 
-export function formatPower(kw: number): string {
+export function formatPower(kw: number | null): string {
+  if (kw === null) return "potencia sin confirmar";
   return `${Number.isInteger(kw) ? kw : kw.toFixed(1)} kW`;
+}
+
+export function connectorLabel(c: Pick<Connector, "type" | "powerKw">): string {
+  return `${c.type === "Sin datos" ? "Conector sin confirmar" : c.type} · ${formatPower(c.powerKw)}`;
 }
 
 export function formatCountdown(ms: number): string {

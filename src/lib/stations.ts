@@ -1,364 +1,119 @@
-import type { Connector, ConnectorStatus, ConnectorType, Operator, Station } from "./types";
+import caliData from "@/data/stations-cali.json";
+import type { Connector, ConnectorStatus, ConnectorType, LatLng, Operator, Station } from "./types";
 
-// Datos de demostración: ubicaciones reales de Bogotá, operadores y precios ficticios.
+// Ubicaciones reales (scripts/update-stations.mjs). Ninguna fuente pública publica disponibilidad en vivo
+// ni precios estructurados, así que el estado de los conectores se simula y el precio se estima.
 
-export const OPERATORS: Operator[] = [
-  { id: "voltared", name: "VoltaRed", color: "#7c3aed" },
-  { id: "andina", name: "Energía Andina", color: "#0284c7" },
-  { id: "cargaya", name: "CargaYa", color: "#ea580c" },
-  { id: "electropunto", name: "ElectroPunto", color: "#059669" },
-];
-
-export const OPERATORS_BY_ID: Record<string, Operator> = Object.fromEntries(
-  OPERATORS.map((o) => [o.id, o]),
-);
-
-type ConnectorSeed = [ConnectorType, number, number, ConnectorStatus?];
-
-interface StationSeed extends Omit<Station, "connectors"> {
-  connectors: ConnectorSeed[];
+interface RawConnector {
+  type: string;
+  powerKw: number | null;
+  operational: boolean;
 }
 
-const SEEDS: StationSeed[] = [
-  {
-    id: "parque-93",
-    name: "Parque 93",
-    operatorId: "voltared",
-    address: "Cl. 93A #13-24, Chicó",
-    lat: 4.6767,
-    lng: -74.0483,
-    hours: "24 horas",
-    amenities: ["Parqueadero", "Cafés", "Baños"],
-    rating: 4.6,
-    connectors: [
-      ["CCS2", 150, 2290],
-      ["CCS2", 150, 2290, "ocupado"],
-      ["Tipo 2", 22, 1390],
-    ],
-  },
-  {
-    id: "zona-t",
-    name: "Zona T - Andino",
-    operatorId: "andina",
-    address: "Cra. 11 #82-71, Chapinero",
-    lat: 4.6667,
-    lng: -74.0527,
-    hours: "6:00 a. m. - 11:00 p. m.",
-    amenities: ["Centro comercial", "Restaurantes", "Baños"],
-    rating: 4.4,
-    connectors: [
-      ["CCS2", 60, 1890, "ocupado"],
-      ["CHAdeMO", 50, 1890, "ocupado"],
-      ["Tipo 2", 22, 1290],
-      ["Tipo 2", 22, 1290, "ocupado"],
-    ],
-  },
-  {
-    id: "calle-100",
-    name: "WTC Calle 100",
-    operatorId: "cargaya",
-    address: "Cl. 100 #8A-55",
-    lat: 4.6869,
-    lng: -74.0476,
-    hours: "24 horas",
-    amenities: ["Parqueadero cubierto", "Seguridad"],
-    rating: 4.2,
-    connectors: [
-      ["Tipo 2", 7.4, 1150],
-      ["Tipo 2", 7.4, 1150],
-      ["J1772", 7.4, 1150, "fuera_de_servicio"],
-    ],
-  },
-  {
-    id: "usaquen",
-    name: "Usaquén",
-    operatorId: "electropunto",
-    address: "Cra. 6A #119B-52",
-    lat: 4.695,
-    lng: -74.0306,
-    hours: "7:00 a. m. - 10:00 p. m.",
-    amenities: ["Restaurantes", "Parque"],
-    rating: 4.7,
-    connectors: [
-      ["CCS2", 50, 1790],
-      ["Tipo 2", 22, 1250],
-    ],
-  },
-  {
-    id: "unicentro",
-    name: "Unicentro",
-    operatorId: "voltared",
-    address: "Av. 15 #124-30",
-    lat: 4.702,
-    lng: -74.0415,
-    hours: "8:00 a. m. - 10:00 p. m.",
-    amenities: ["Centro comercial", "Baños", "Comida"],
-    rating: 4.3,
-    connectors: [
-      ["CCS2", 120, 2190, "ocupado"],
-      ["CCS2", 120, 2190, "ocupado"],
-      ["Tipo 2", 11, 1290, "ocupado"],
-      ["Tipo 2", 11, 1290],
-    ],
-  },
-  {
-    id: "cedritos",
-    name: "Cedritos Calle 140",
-    operatorId: "cargaya",
-    address: "Cl. 140 #11-45",
-    lat: 4.7215,
-    lng: -74.0466,
-    hours: "24 horas",
-    amenities: ["Tienda", "Baños"],
-    rating: 4.0,
-    connectors: [
-      ["CCS2", 60, 1690],
-      ["CHAdeMO", 50, 1690, "fuera_de_servicio"],
-    ],
-  },
-  {
-    id: "autopista-170",
-    name: "Autopista Norte Cl. 170",
-    operatorId: "andina",
-    address: "Autopista Norte #170-80",
-    lat: 4.752,
-    lng: -74.0445,
-    hours: "24 horas",
-    amenities: ["Estación de servicio", "Tienda", "Baños"],
-    rating: 4.5,
-    connectors: [
-      ["CCS2", 180, 2390],
-      ["CCS2", 180, 2390],
-      ["CCS2", 180, 2390, "ocupado"],
-      ["CHAdeMO", 50, 1990],
-    ],
-  },
-  {
-    id: "santafe",
-    name: "Santafé Calle 185",
-    operatorId: "electropunto",
-    address: "Cl. 185 #45-03",
-    lat: 4.7626,
-    lng: -74.0446,
-    hours: "9:00 a. m. - 9:00 p. m.",
-    amenities: ["Centro comercial", "Comida", "Baños"],
-    rating: 4.1,
-    connectors: [
-      ["Tipo 2", 22, 1190],
-      ["Tipo 2", 22, 1190, "ocupado"],
-      ["Tipo 2", 22, 1190],
-    ],
-  },
-  {
-    id: "titan",
-    name: "Titán Plaza",
-    operatorId: "voltared",
-    address: "Av. Boyacá #80-94",
-    lat: 4.6946,
-    lng: -74.0863,
-    hours: "9:00 a. m. - 10:00 p. m.",
-    amenities: ["Centro comercial", "Cine", "Baños"],
-    rating: 4.4,
-    connectors: [
-      ["CCS2", 100, 2090],
-      ["Tipo 2", 22, 1350, "ocupado"],
-    ],
-  },
-  {
-    id: "calle-80",
-    name: "Av. Calle 80 con 68",
-    operatorId: "cargaya",
-    address: "Av. Calle 80 #68-20",
-    lat: 4.6825,
-    lng: -74.082,
-    hours: "24 horas",
-    amenities: ["Estación de servicio", "Tienda"],
-    rating: 3.9,
-    connectors: [
-      ["CCS2", 60, 1590, "ocupado"],
-      ["CCS2", 60, 1590, "ocupado"],
-    ],
-  },
-  {
-    id: "suba",
-    name: "Suba Plaza Imperial",
-    operatorId: "andina",
-    address: "Av. Cra. 104 #148-07",
-    lat: 4.7495,
-    lng: -74.096,
-    hours: "9:00 a. m. - 9:00 p. m.",
-    amenities: ["Centro comercial", "Supermercado"],
-    rating: 4.0,
-    connectors: [
-      ["Tipo 2", 11, 1150],
-      ["Tipo 2", 11, 1150],
-      ["CCS2", 50, 1750],
-    ],
-  },
-  {
-    id: "chapinero-60",
-    name: "Chapinero Calle 60",
-    operatorId: "electropunto",
-    address: "Cra. 7 #60-15",
-    lat: 4.6457,
-    lng: -74.0628,
-    hours: "6:00 a. m. - 10:00 p. m.",
-    amenities: ["Parqueadero", "Cafés"],
-    rating: 4.2,
-    connectors: [
-      ["Tipo 2", 22, 1290],
-      ["J1772", 7.4, 1090],
-    ],
-  },
-  {
-    id: "centro-internacional",
-    name: "Centro Internacional",
-    operatorId: "voltared",
-    address: "Cra. 10 #26-71",
-    lat: 4.6152,
-    lng: -74.0702,
-    hours: "24 horas",
-    amenities: ["Parqueadero cubierto", "Seguridad"],
-    rating: 4.1,
-    connectors: [
-      ["CCS2", 120, 2190],
-      ["CCS2", 120, 2190, "ocupado"],
-      ["Tipo 2", 22, 1350],
-    ],
-  },
-  {
-    id: "teusaquillo",
-    name: "Park Way",
-    operatorId: "cargaya",
-    address: "Cra. 24 #39-12, Teusaquillo",
-    lat: 4.629,
-    lng: -74.074,
-    hours: "7:00 a. m. - 9:00 p. m.",
-    amenities: ["Parque", "Cafés"],
-    rating: 4.5,
-    connectors: [["Tipo 2", 7.4, 1050]],
-  },
-  {
-    id: "unal",
-    name: "Ciudad Universitaria",
-    operatorId: "andina",
-    address: "Av. Cra. 30 #45-03",
-    lat: 4.6381,
-    lng: -74.084,
-    hours: "6:00 a. m. - 8:00 p. m.",
-    amenities: ["Campus", "Cafetería"],
-    rating: 3.8,
-    connectors: [
-      ["Tipo 2", 22, 1190, "ocupado"],
-      ["Tipo 2", 22, 1190, "fuera_de_servicio"],
-    ],
-  },
-  {
-    id: "gran-estacion",
-    name: "Gran Estación",
-    operatorId: "voltared",
-    address: "Av. Calle 26 #62-47",
-    lat: 4.647,
-    lng: -74.102,
-    hours: "9:00 a. m. - 10:00 p. m.",
-    amenities: ["Centro comercial", "Comida", "Baños"],
-    rating: 4.3,
-    connectors: [
-      ["CCS2", 150, 2290],
-      ["CHAdeMO", 50, 1890],
-      ["Tipo 2", 22, 1350],
-    ],
-  },
-  {
-    id: "salitre",
-    name: "Salitre Plaza",
-    operatorId: "electropunto",
-    address: "Cra. 68B #24-39",
-    lat: 4.6528,
-    lng: -74.1095,
-    hours: "9:00 a. m. - 9:00 p. m.",
-    amenities: ["Centro comercial", "Baños"],
-    rating: 4.0,
-    connectors: [
-      ["CCS2", 60, 1690, "ocupado"],
-      ["Tipo 2", 22, 1250],
-    ],
-  },
-  {
-    id: "hayuelos",
-    name: "Hayuelos",
-    operatorId: "cargaya",
-    address: "Cl. 20 #82-52",
-    lat: 4.6634,
-    lng: -74.1309,
-    hours: "9:00 a. m. - 9:00 p. m.",
-    amenities: ["Centro comercial", "Supermercado"],
-    rating: 4.1,
-    connectors: [
-      ["Tipo 2", 22, 1150],
-      ["Tipo 2", 22, 1150],
-    ],
-  },
-  {
-    id: "el-dorado",
-    name: "Aeropuerto El Dorado",
-    operatorId: "andina",
-    address: "Av. El Dorado #103-09",
-    lat: 4.7016,
-    lng: -74.1469,
-    hours: "24 horas",
-    amenities: ["Parqueadero", "Comida", "Baños"],
-    rating: 4.6,
-    connectors: [
-      ["CCS2", 180, 2490, "ocupado"],
-      ["CCS2", 180, 2490],
-      ["Tipo 2", 22, 1490],
-      ["Tipo 2", 22, 1490],
-    ],
-  },
-  {
-    id: "americas",
-    name: "Plaza de las Américas",
-    operatorId: "electropunto",
-    address: "Cra. 71D #6-94 Sur",
-    lat: 4.6188,
-    lng: -74.1356,
-    hours: "9:00 a. m. - 9:00 p. m.",
-    amenities: ["Centro comercial", "Baños"],
-    rating: 3.9,
-    connectors: [
-      ["CCS2", 50, 1590],
-      ["Tipo 2", 11, 1090, "ocupado"],
-    ],
-  },
-  {
-    id: "centro-mayor",
-    name: "Centro Mayor",
-    operatorId: "voltared",
-    address: "Cl. 38A Sur #34D-50",
-    lat: 4.592,
-    lng: -74.124,
-    hours: "9:00 a. m. - 9:00 p. m.",
-    amenities: ["Centro comercial", "Comida"],
-    rating: 4.2,
-    connectors: [
-      ["CCS2", 100, 2090],
-      ["CCS2", 100, 2090],
-    ],
-  },
-];
+interface RawStation {
+  id: string;
+  name: string;
+  operator: string | null;
+  address: string | null;
+  lat: number;
+  lng: number;
+  hours: string | null;
+  usageCost: string | null;
+  connectors: RawConnector[];
+  source: { name: string; url: string };
+}
 
-export function createSeedStations(): Station[] {
-  return SEEDS.map((seed) => ({
-    ...seed,
-    connectors: seed.connectors.map(
-      ([type, powerKw, pricePerKwh, status = "disponible"], i): Connector => ({
-        id: `${seed.id}-${i + 1}`,
-        type,
-        powerKw,
-        pricePerKwh,
-        status,
-      }),
-    ),
-  }));
+interface CityDataset {
+  city: { id: string; name: string; center: LatLng; radiusKm: number };
+  generatedAt: string;
+  sources: string[];
+  stations: RawStation[];
+}
+
+const dataset = caliData as CityDataset;
+
+export const CITY = dataset.city;
+export const DATA_SOURCES = dataset.sources;
+export const DATA_GENERATED_AT = dataset.generatedAt;
+
+const UNKNOWN_OPERATOR: Operator = { id: "sin-operador", name: "Operador sin identificar", color: "#9ca3af" };
+const OPERATOR_COLORS = ["#7c3aed", "#0284c7", "#ea580c", "#059669", "#db2777", "#ca8a04", "#4f46e5", "#0d9488"];
+
+function slug(s: string) {
+  return s
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+function titleCase(s: string) {
+  return s === s.toLowerCase() ? s.replace(/\b\p{L}/gu, (c) => c.toUpperCase()) : s;
+}
+
+export const OPERATORS: Operator[] = [
+  ...new Map(
+    dataset.stations
+      .filter((s) => s.operator)
+      .map((s) => [slug(s.operator!), titleCase(s.operator!)] as const),
+  ),
+].map(([id, name], i) => ({ id, name, color: OPERATOR_COLORS[i % OPERATOR_COLORS.length] }));
+
+export const OPERATORS_BY_ID: Record<string, Operator> = Object.fromEntries(
+  [...OPERATORS, UNKNOWN_OPERATOR].map((o) => [o.id, o]),
+);
+
+const KNOWN_TYPES: ConnectorType[] = ["Tipo 2", "CCS2", "CCS1", "CHAdeMO", "J1772", "GB/T"];
+
+/** COP por kWh, referencia aproximada del mercado colombiano. */
+function estimatePrice(powerKw: number | null): number {
+  if (powerKw === null || powerKw <= 22) return 1200;
+  if (powerKw < 100) return 1800;
+  return 2300;
+}
+
+function hash(s: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
+
+function simulatedStatus(id: string): ConnectorStatus {
+  return hash(id) % 100 < 70 ? "disponible" : "ocupado";
+}
+
+function toStation(raw: RawStation): Station {
+  const verified = raw.connectors.length > 0;
+  const rawConnectors: RawConnector[] = verified
+    ? raw.connectors
+    : [{ type: "Sin datos", powerKw: null, operational: true }];
+
+  return {
+    id: raw.id,
+    name: raw.name,
+    operatorId: raw.operator ? slug(raw.operator) : UNKNOWN_OPERATOR.id,
+    address: raw.address,
+    lat: raw.lat,
+    lng: raw.lng,
+    hours: raw.hours,
+    usageCost: raw.usageCost,
+    connectorsVerified: verified,
+    source: raw.source,
+    connectors: rawConnectors.map((c, i): Connector => {
+      const id = `${raw.id}-${i + 1}`;
+      return {
+        id,
+        type: KNOWN_TYPES.includes(c.type as ConnectorType) ? (c.type as ConnectorType) : "Sin datos",
+        powerKw: c.powerKw,
+        pricePerKwh: estimatePrice(c.powerKw),
+        priceEstimated: true,
+        status: c.operational ? simulatedStatus(id) : "fuera_de_servicio",
+      };
+    }),
+  };
+}
+
+export function createStations(): Station[] {
+  return dataset.stations.map(toStation);
 }

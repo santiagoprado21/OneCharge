@@ -69,7 +69,7 @@ export default function StationMap({ views, selectedId, reservedStationId, userL
   return (
     <MapContainer
       center={[userLocation.lat, userLocation.lng]}
-      zoom={13}
+      zoom={12}
       zoomControl={false}
       className="h-full w-full"
     >

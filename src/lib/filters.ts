@@ -7,7 +7,7 @@ export const SPEED_TIERS: { id: SpeedTier; label: string; hint: string }[] = [
   { id: "ultra", label: "Ultra", hint: "DC 100 kW o más" },
 ];
 
-export const CONNECTOR_TYPES: ConnectorType[] = ["CCS2", "Tipo 2", "CHAdeMO", "J1772"];
+export const CONNECTOR_TYPES: ConnectorType[] = ["CCS2", "CCS1", "Tipo 2", "J1772", "CHAdeMO", "GB/T"];
 
 export type SortKey = "distancia" | "precio" | "potencia";
 
@@ -31,7 +31,8 @@ export const DEFAULT_FILTERS: Filters = {
   query: "",
 };
 
-export function speedTier(powerKw: number): SpeedTier {
+export function speedTier(powerKw: number | null): SpeedTier | null {
+  if (powerKw === null) return null;
   if (powerKw >= 100) return "ultra";
   if (powerKw > 22) return "rapida";
   return "lenta";
@@ -56,12 +57,15 @@ export interface StationView {
   matching: Connector[];
   availableCount: number;
   minPrice: number;
-  maxPower: number;
+  priceEstimated: boolean;
+  /** null si ningún conector publica su potencia. */
+  maxPower: number | null;
   distanceKm: number;
 }
 
 function connectorMatches(c: Connector, f: Filters) {
-  if (f.speeds.length && !f.speeds.includes(speedTier(c.powerKw))) return false;
+  const tier = speedTier(c.powerKw);
+  if (f.speeds.length && (tier === null || !f.speeds.includes(tier))) return false;
   if (f.connectorTypes.length && !f.connectorTypes.includes(c.type)) return false;
   if (c.pricePerKwh > f.maxPrice) return false;
   if (f.onlyAvailable && !isAvailable(c)) return false;
@@ -89,14 +93,17 @@ export function applyFilters(
     }
     const matching = station.connectors.filter((c) => connectorMatches(c, f));
     if (!matching.length) return [];
+    const powers = matching.flatMap((c) => (c.powerKw === null ? [] : [c.powerKw]));
+    const minPrice = Math.min(...matching.map((c) => c.pricePerKwh));
 
     return [
       {
         station,
         matching,
         availableCount: matching.filter(isAvailable).length,
-        minPrice: Math.min(...matching.map((c) => c.pricePerKwh)),
-        maxPower: Math.max(...matching.map((c) => c.powerKw)),
+        minPrice,
+        priceEstimated: matching.some((c) => c.pricePerKwh === minPrice && c.priceEstimated),
+        maxPower: powers.length ? Math.max(...powers) : null,
         distanceKm: distanceKm(origin, station),
       },
     ];
@@ -108,7 +115,7 @@ export function applyFilters(
   const comparators: Record<SortKey, (a: StationView, b: StationView) => number> = {
     distancia: (a, b) => a.distanceKm - b.distanceKm,
     precio: (a, b) => a.minPrice - b.minPrice || a.distanceKm - b.distanceKm,
-    potencia: (a, b) => b.maxPower - a.maxPower || a.distanceKm - b.distanceKm,
+    potencia: (a, b) => (b.maxPower ?? 0) - (a.maxPower ?? 0) || a.distanceKm - b.distanceKm,
   };
 
   return views.sort((a, b) => byAvailability(a, b) || comparators[f.sort](a, b));

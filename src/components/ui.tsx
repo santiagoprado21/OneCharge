@@ -36,8 +36,11 @@ const SPEED_STYLES = {
   ultra: { label: "Ultra", className: "bg-violet-100 text-violet-800" },
 };
 
-export function SpeedBadge({ powerKw }: { powerKw: number }) {
-  const { label, className } = SPEED_STYLES[speedTier(powerKw)];
+const UNKNOWN_SPEED = { label: "Sin datos", className: "bg-gray-100 text-gray-500" };
+
+export function SpeedBadge({ powerKw }: { powerKw: number | null }) {
+  const tier = speedTier(powerKw);
+  const { label, className } = tier ? SPEED_STYLES[tier] : UNKNOWN_SPEED;
   return <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${className}`}>{label}</span>;
 }
 

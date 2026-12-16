@@ -4,7 +4,7 @@ import { ChevronDown, ChevronUp, LocateFixed, Zap } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
 import { DEFAULT_FILTERS, applyFilters, type StationView } from "@/lib/filters";
-import { OPERATORS_BY_ID } from "@/lib/stations";
+import { CITY, DATA_GENERATED_AT, DATA_SOURCES, OPERATORS_BY_ID } from "@/lib/stations";
 import type { Connector } from "@/lib/types";
 import { AppStateProvider, useAppDispatch, useAppState } from "./app-state";
 import { FilterPanel } from "./FilterPanel";
@@ -89,7 +89,7 @@ function AppShell() {
       },
       () => {
         setLocating(false);
-        setLocationError("No pudimos obtener tu ubicación. Usamos Parque 93, Bogotá.");
+        setLocationError(`No pudimos obtener tu ubicación. Usamos el centro de ${CITY.name}.`);
       },
       { enableHighAccuracy: true, timeout: 10_000 },
     );
@@ -119,7 +119,7 @@ function AppShell() {
               </span>
               <div>
                 <h1 className="text-lg font-bold leading-tight">OneCharge</h1>
-                <p className="text-xs text-gray-500">Todos los cargadores, una sola app</p>
+                <p className="text-xs text-gray-500">Cargadores en {CITY.name}</p>
               </div>
             </div>
             <p className="text-right text-xs text-gray-500">
@@ -139,7 +139,8 @@ function AppShell() {
         </div>
 
         <p className="hidden border-t border-gray-100 px-4 py-2 text-[11px] text-gray-400 md:block">
-          Prototipo con datos de demostración. Operadores y precios ficticios.
+          Ubicaciones reales: {DATA_SOURCES.join(" y ")} (actualizado{" "}
+          {new Date(DATA_GENERATED_AT).toLocaleDateString("es-CO")}). Disponibilidad simulada y precios estimados.
         </p>
       </aside>
 

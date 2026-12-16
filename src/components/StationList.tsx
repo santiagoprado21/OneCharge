@@ -28,7 +28,7 @@ export function StationList({ views, reservedStationId }: { views: StationView[]
   return (
     <ul className="divide-y divide-gray-100">
       {views.map((view) => {
-        const { station, availableCount, matching, minPrice, maxPower, distanceKm } = view;
+        const { station, availableCount, matching, minPrice, priceEstimated, maxPower, distanceKm } = view;
         const isMine = station.id === reservedStationId;
         return (
           <li key={station.id}>
@@ -50,14 +50,18 @@ export function StationList({ views, reservedStationId }: { views: StationView[]
               <div className="min-w-0 flex-1">
                 <div className="flex items-start justify-between gap-2">
                   <p className="truncate font-semibold text-gray-900">{station.name}</p>
-                  <p className="shrink-0 text-sm font-semibold text-gray-900">{formatCop(minPrice)}</p>
+                  <p className="shrink-0 text-sm font-semibold text-gray-900">
+                    {priceEstimated ? "~" : ""}
+                    {formatCop(minPrice)}
+                  </p>
                 </div>
                 <div className="flex items-center justify-between gap-2">
                   <OperatorBadge operatorId={station.operatorId} />
-                  <p className="text-xs text-gray-500">desde, por kWh</p>
+                  <p className="text-xs text-gray-500">{priceEstimated ? "estimado" : "desde"}, por kWh</p>
                 </div>
                 <p className="mt-1 text-xs text-gray-500">
-                  {formatKm(distanceKm)} · ~{etaMinutes(distanceKm)} min · hasta {formatPower(maxPower)}
+                  {formatKm(distanceKm)} · ~{etaMinutes(distanceKm)} min ·{" "}
+                  {maxPower === null ? "potencia sin confirmar" : `hasta ${formatPower(maxPower)}`}
                   {isMine ? " · Tu reserva" : availableCount === 0 ? " · Sin cupo ahora" : ""}
                 </p>
               </div>

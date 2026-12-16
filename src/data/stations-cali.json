@@ -1,0 +1,137 @@
+{
+  "city": {
+    "id": "cali",
+    "name": "Cali",
+    "center": {
+      "lat": 3.4516,
+      "lng": -76.532
+    },
+    "radiusKm": 30
+  },
+  "generatedAt": "2026-12-16T22:27:52.299Z",
+  "sources": [
+    "OpenStreetMap"
+  ],
+  "stations": [
+    {
+      "id": "osm-node-10782549305",
+      "name": "Punto de carga San Pedro",
+      "operator": null,
+      "address": "Calle 13, San Pedro",
+      "lat": 3.4531058,
+      "lng": -76.5317658,
+      "hours": null,
+      "usageCost": null,
+      "connectors": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/10782549305"
+      }
+    },
+    {
+      "id": "osm-node-13009874499",
+      "name": "Punto de carga Chevrolet Autopacífico Norte (Cali)",
+      "operator": null,
+      "address": "Avenida 2F Norte, Prados del Norte",
+      "lat": 3.4711814,
+      "lng": -76.5204017,
+      "hours": null,
+      "usageCost": null,
+      "connectors": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/13009874499"
+      }
+    },
+    {
+      "id": "osm-node-13009983193",
+      "name": "Punto de carga Chevrolet Autosuperior (Cali)",
+      "operator": null,
+      "address": "Carrera 1D, La Alianza",
+      "lat": 3.4696948,
+      "lng": -76.5092862,
+      "hours": null,
+      "usageCost": null,
+      "connectors": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/13009983193"
+      }
+    },
+    {
+      "id": "osm-node-13009958098",
+      "name": "Punto de carga Primax Acopio (Yumbo)",
+      "operator": null,
+      "address": "Calle 10, Yumbo",
+      "lat": 3.5081253,
+      "lng": -76.5206641,
+      "hours": null,
+      "usageCost": null,
+      "connectors": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/13009958098"
+      }
+    },
+    {
+      "id": "osm-node-13009960493",
+      "name": "Punto de carga Celsia Yumbo",
+      "operator": "Celsia",
+      "address": "Carrera 29, Yumbo",
+      "lat": 3.5209127,
+      "lng": -76.4994136,
+      "hours": null,
+      "usageCost": null,
+      "connectors": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/13009960493"
+      }
+    },
+    {
+      "id": "osm-node-5735256504",
+      "name": "Punto de carga Unicentro Cali",
+      "operator": "Energicar",
+      "address": "Avenida Carrera 100, Comuna 17",
+      "lat": 3.3734571,
+      "lng": -76.5405095,
+      "hours": null,
+      "usageCost": null,
+      "connectors": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/5735256504"
+      }
+    },
+    {
+      "id": "osm-node-10047349917",
+      "name": "Punto de carga Nuevo horizonte",
+      "operator": null,
+      "address": "Via Yumbo - San Marcos, Nuevo horizonte",
+      "lat": 3.6033194,
+      "lng": -76.4815466,
+      "hours": null,
+      "usageCost": null,
+      "connectors": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/10047349917"
+      }
+    },
+    {
+      "id": "osm-node-5607919121",
+      "name": "Punto de carga Candelaria",
+      "operator": "crucero de candelaria",
+      "address": "3202B, Candelaria",
+      "lat": 3.3947443,
+      "lng": -76.3529871,
+      "hours": null,
+      "usageCost": null,
+      "connectors": [],
+      "source": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/5607919121"
+      }
+    }
+  ]
+}

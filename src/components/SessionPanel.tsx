@@ -3,9 +3,9 @@
 import { BatteryCharging, CircleCheck, Navigation, Timer, TriangleAlert } from "lucide-react";
 import { useState } from "react";
 import { chargingProgress } from "@/lib/charging";
-import { CHARGING_TIME_SCALE, RESERVATION_FEE } from "@/lib/config";
+import { CHARGING_TIME_SCALE, RESERVATION_FEE, SIMULATION_FALLBACK_KW } from "@/lib/config";
 import { directionsUrl } from "@/lib/geo";
-import { formatCop, formatCountdown, formatPower } from "@/lib/format";
+import { connectorLabel, formatCop, formatCountdown } from "@/lib/format";
 import type { Receipt, Session } from "@/lib/types";
 import { findConnector, useAppDispatch, useAppState } from "./app-state";
 import { useNow } from "./hooks";
@@ -50,9 +50,7 @@ function ReservedCard({ session }: { session: Extract<Session, { phase: "reserve
             <Timer className="h-3.5 w-3.5" /> Reserva activa
           </p>
           <p className="truncate font-semibold">{station.name}</p>
-          <p className="text-sm text-gray-600">
-            {connector.type} · {formatPower(connector.powerKw)}
-          </p>
+          <p className="text-sm text-gray-600">{connectorLabel(connector)}</p>
         </div>
         <p className={`font-mono text-3xl font-bold tabular-nums ${urgent ? "text-red-600" : "text-gray-900"}`}>
           {formatCountdown(remaining)}
@@ -140,7 +138,7 @@ function ChargingCard({ session }: { session: Extract<Session, { phase: "chargin
           </p>
           <p className="truncate font-semibold">{station.name}</p>
           <p className="text-sm text-gray-600">
-            {connector.type} · {formatPower(connector.powerKw)} · {formatCop(connector.pricePerKwh)}/kWh
+            {connectorLabel(connector)} · {formatCop(connector.pricePerKwh)}/kWh
           </p>
         </div>
         <p className="text-3xl font-bold tabular-nums text-emerald-700">{Math.floor(progress.soc)}%</p>
@@ -174,6 +172,7 @@ function ChargingCard({ session }: { session: Extract<Session, { phase: "chargin
       </button>
       <p className="mt-1.5 text-center text-[11px] text-gray-400">
         Simulación acelerada: 1 segundo = {CHARGING_TIME_SCALE / 60} min de carga
+        {connector.powerKw === null ? `, suponiendo ${SIMULATION_FALLBACK_KW} kW` : ""}
       </p>
     </div>
   );
