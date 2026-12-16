@@ -1,6 +1,7 @@
 "use client";
 
-import { ChevronLeft, Clock, ExternalLink, Info, MapPin, Navigation, Plug } from "lucide-react";
+import { ChevronLeft, Clock, ExternalLink, Flag, Info, MapPin, Navigation, Plug } from "lucide-react";
+import { REASON_LABELS } from "@/lib/community";
 import { etaMinutes, directionsUrl } from "@/lib/geo";
 import type { StationView } from "@/lib/filters";
 import { connectorLabel, formatCop, formatKm } from "@/lib/format";
@@ -11,12 +12,16 @@ import { OperatorBadge, SpeedBadge, StatusBadge } from "./ui";
 interface Props {
   view: StationView;
   onReserve: (connector: Connector) => void;
+  onReport: () => void;
 }
 
-export function StationDetail({ view, onReserve }: Props) {
-  const { session } = useAppState();
+const reportDate = new Intl.DateTimeFormat("es-CO", { dateStyle: "short", timeStyle: "short" });
+
+export function StationDetail({ view, onReserve, onReport }: Props) {
+  const { session, reports } = useAppState();
   const dispatch = useAppDispatch();
   const { station, distanceKm } = view;
+  const stationReports = reports.filter((r) => r.stationId === station.id);
   const myConnectorId = sessionConnectorId(session);
   const hasActiveSession = myConnectorId !== null;
   const matchingIds = new Set(view.matching.map((c) => c.id));
@@ -72,7 +77,31 @@ export function StationDetail({ view, onReserve }: Props) {
           >
             <ExternalLink className="h-3.5 w-3.5" /> Fuente: {station.source.name}
           </a>
+          <button
+            type="button"
+            onClick={onReport}
+            className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-red-600"
+          >
+            <Flag className="h-3.5 w-3.5" /> Reportar un problema
+          </button>
         </div>
+
+        {stationReports.length > 0 && (
+          <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-900">
+            <p className="mb-1 flex items-center gap-1.5 font-semibold">
+              <Flag className="h-3.5 w-3.5" /> Tus reportes
+            </p>
+            <ul className="space-y-1">
+              {stationReports.map((r) => (
+                <li key={r.id}>
+                  {REASON_LABELS[r.reason]}
+                  {r.comment ? `: "${r.comment}"` : ""}{" "}
+                  <span className="text-red-700/70">· {reportDate.format(r.createdAt)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
 
         {station.usageCost && (
           <p className="rounded-lg bg-gray-50 px-3 py-2 text-sm text-gray-700">

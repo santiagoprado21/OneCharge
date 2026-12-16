@@ -1,12 +1,13 @@
 "use client";
 
-import { ChevronDown, ChevronUp, LocateFixed, Zap } from "lucide-react";
+import { ChevronDown, ChevronUp, LocateFixed, MapPinPlus, Zap } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
 import { DEFAULT_FILTERS, applyFilters, type StationView } from "@/lib/filters";
 import { CITY, DATA_GENERATED_AT, DATA_SOURCES, OPERATORS_BY_ID } from "@/lib/stations";
-import type { Connector } from "@/lib/types";
+import type { Connector, LatLng } from "@/lib/types";
 import { AppStateProvider, useAppDispatch, useAppState } from "./app-state";
+import { ReportSheet, SuggestSheet } from "./CommunitySheets";
 import { FilterPanel } from "./FilterPanel";
 import { useLiveAvailability, useReservationExpiry } from "./hooks";
 import { ReserveSheet } from "./ReserveSheet";
@@ -30,9 +31,12 @@ export default function OneChargeApp() {
 }
 
 function AppShell() {
-  const { stations, filters, selectedStationId, userLocation, locatedByGps, session } = useAppState();
+  const { stations, filters, selectedStationId, userLocation, locatedByGps, session, suggestions } = useAppState();
   const dispatch = useAppDispatch();
   const [reserving, setReserving] = useState<{ stationId: string; connectorId: string } | null>(null);
+  const [reportingStationId, setReportingStationId] = useState<string | null>(null);
+  const [picking, setPicking] = useState(false);
+  const [suggestAt, setSuggestAt] = useState<LatLng | null>(null);
   const [sheetExpanded, setSheetExpanded] = useState(false);
   const [locating, setLocating] = useState(false);
   const [locationError, setLocationError] = useState<string | null>(null);
@@ -65,6 +69,8 @@ function AppShell() {
   const mapViews =
     reservedView && !views.includes(reservedView) ? [...views, reservedView] : views;
   const availableStations = views.filter((v) => v.availableCount > 0).length;
+  const stationPoints = useMemo(() => stations.map(({ lat, lng }) => ({ lat, lng })), [stations]);
+  const reportingStation = stations.find((s) => s.id === reportingStationId) ?? null;
 
   function selectStation(id: string) {
     dispatch({ type: "select", stationId: id });
@@ -132,7 +138,11 @@ function AppShell() {
 
         <div className="min-h-0 flex-1 overflow-y-auto">
           {selectedView ? (
-            <StationDetail view={selectedView} onReserve={openReserve} />
+            <StationDetail
+              view={selectedView}
+              onReserve={openReserve}
+              onReport={() => setReportingStationId(selectedView.station.id)}
+            />
           ) : (
             <StationList views={views} reservedStationId={reservedStationId} />
           )}
@@ -147,11 +157,27 @@ function AppShell() {
       <main className="relative isolate h-full md:flex-1">
         <StationMap
           views={mapViews}
+          allStations={stationPoints}
+          suggestions={suggestions}
           selectedId={selectedStationId}
           reservedStationId={reservedStationId}
           userLocation={userLocation}
+          picking={picking}
           onSelect={selectStation}
+          onPick={(location) => {
+            setPicking(false);
+            setSuggestAt(location);
+          }}
         />
+
+        {picking && (
+          <div className="absolute inset-x-3 top-3 z-[600] mx-auto flex max-w-md items-center justify-between gap-3 rounded-2xl bg-gray-900 px-4 py-3 text-sm text-white shadow-lg">
+            <span>Toca el mapa donde está el cargador</span>
+            <button type="button" onClick={() => setPicking(false)} className="font-semibold text-emerald-300">
+              Cancelar
+            </button>
+          </div>
+        )}
 
         <div className="absolute bottom-[calc(46dvh+0.75rem)] right-3 z-[500] flex flex-col items-end gap-2 md:bottom-auto md:top-3">
           <button
@@ -162,6 +188,17 @@ function AppShell() {
           >
             <LocateFixed className={`h-4 w-4 ${locatedByGps ? "text-blue-600" : "text-gray-600"}`} />
             {locating ? "Buscando…" : "Mi ubicación"}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setPicking(true);
+              setSheetExpanded(false);
+            }}
+            className="flex items-center gap-1.5 rounded-full bg-white px-3 py-2 text-sm font-medium shadow-md hover:bg-gray-50"
+          >
+            <MapPinPlus className="h-4 w-4 text-gray-600" />
+            Sugerir cargador
           </button>
           {locationError && (
             <p className="max-w-56 rounded-lg bg-white px-3 py-2 text-xs text-gray-600 shadow-md">{locationError}</p>
@@ -184,6 +221,10 @@ function AppShell() {
           onClose={() => setReserving(null)}
         />
       )}
+
+      {reportingStation && <ReportSheet station={reportingStation} onClose={() => setReportingStationId(null)} />}
+
+      {suggestAt && <SuggestSheet location={suggestAt} onClose={() => setSuggestAt(null)} />}
     </div>
   );
 }

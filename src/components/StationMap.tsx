@@ -2,10 +2,10 @@
 
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
-import { useEffect } from "react";
-import { CircleMarker, MapContainer, Marker, TileLayer, useMap } from "react-leaflet";
+import { useEffect, useRef } from "react";
+import { CircleMarker, MapContainer, Marker, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
 import type { StationView } from "@/lib/filters";
-import type { LatLng } from "@/lib/types";
+import type { ChargerSuggestion, LatLng } from "@/lib/types";
 
 type PinState = "available" | "busy" | "offline";
 
@@ -43,27 +43,74 @@ function pinState(view: StationView): PinState {
   return "busy";
 }
 
+const suggestionIcon = L.divIcon({
+  className: "",
+  iconSize: [30, 30],
+  iconAnchor: [15, 30],
+  html: `<div class="oc-pin oc-pin--suggested" style="--pin:#6b7280;width:30px;height:30px"><span>?</span></div>`,
+});
+
+/** Vuela al objetivo cuando cambia; ignora el valor inicial para no pisar el encuadre de apertura. */
 function FlyTo({ target, minZoom = 0 }: { target: LatLng | null; minZoom?: number }) {
   const map = useMap();
   const lat = target?.lat;
   const lng = target?.lng;
+  const initial = useRef({ lat, lng });
   useEffect(() => {
-    if (lat !== undefined && lng !== undefined) {
-      map.flyTo([lat, lng], Math.max(map.getZoom(), minZoom), { duration: 0.6 });
-    }
+    if (lat === undefined || lng === undefined) return;
+    if (initial.current.lat === lat && initial.current.lng === lng) return;
+    initial.current = { lat: undefined, lng: undefined };
+    map.flyTo([lat, lng], Math.max(map.getZoom(), minZoom), { duration: 0.6 });
   }, [map, lat, lng, minZoom]);
+  return null;
+}
+
+function FitOnOpen({ points }: { points: LatLng[] }) {
+  const map = useMap();
+  const done = useRef(false);
+  useEffect(() => {
+    if (done.current || points.length < 2) return;
+    done.current = true;
+    map.fitBounds(L.latLngBounds(points.map((p) => [p.lat, p.lng])), { padding: [40, 40], maxZoom: 14 });
+  }, [map, points]);
+  return null;
+}
+
+function PickLocation({ active, onPick }: { active: boolean; onPick: (location: LatLng) => void }) {
+  const map = useMapEvents({
+    click: (e) => {
+      if (active) onPick({ lat: e.latlng.lat, lng: e.latlng.lng });
+    },
+  });
+  useEffect(() => {
+    map.getContainer().style.cursor = active ? "crosshair" : "";
+  }, [map, active]);
   return null;
 }
 
 interface Props {
   views: StationView[];
+  allStations: LatLng[];
+  suggestions: ChargerSuggestion[];
   selectedId: string | null;
   reservedStationId: string | null;
   userLocation: LatLng;
+  picking: boolean;
   onSelect: (id: string) => void;
+  onPick: (location: LatLng) => void;
 }
 
-export default function StationMap({ views, selectedId, reservedStationId, userLocation, onSelect }: Props) {
+export default function StationMap({
+  views,
+  allStations,
+  suggestions,
+  selectedId,
+  reservedStationId,
+  userLocation,
+  picking,
+  onSelect,
+  onPick,
+}: Props) {
   const selected = views.find((v) => v.station.id === selectedId)?.station ?? null;
 
   return (
@@ -93,9 +140,18 @@ export default function StationMap({ views, selectedId, reservedStationId, userL
             view.station.id === reservedStationId,
           )}
           zIndexOffset={view.station.id === selectedId ? 1000 : 0}
-          eventHandlers={{ click: () => onSelect(view.station.id) }}
+          eventHandlers={{ click: () => !picking && onSelect(view.station.id) }}
         />
       ))}
+      {suggestions.map((s) => (
+        <Marker key={s.id} position={[s.lat, s.lng]} icon={suggestionIcon}>
+          <Tooltip direction="top" offset={[0, -28]}>
+            Sugerido por ti: {s.name} (pendiente de verificar)
+          </Tooltip>
+        </Marker>
+      ))}
+      <FitOnOpen points={allStations} />
+      <PickLocation active={picking} onPick={onPick} />
       <FlyTo target={selected} minZoom={15} />
       <FlyTo target={userLocation} />
     </MapContainer>

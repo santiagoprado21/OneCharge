@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { X } from "lucide-react";
+import { useId, type ReactNode } from "react";
 import { speedTier } from "@/lib/filters";
 import { OPERATORS_BY_ID } from "@/lib/stations";
 import type { ConnectorStatus } from "@/lib/types";
@@ -42,6 +43,44 @@ export function SpeedBadge({ powerKw }: { powerKw: number | null }) {
   const tier = speedTier(powerKw);
   const { label, className } = tier ? SPEED_STYLES[tier] : UNKNOWN_SPEED;
   return <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${className}`}>{label}</span>;
+}
+
+export function Sheet({
+  title,
+  eyebrow,
+  onClose,
+  children,
+}: {
+  title: string;
+  eyebrow?: ReactNode;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  const titleId = useId();
+  return (
+    <div className="fixed inset-0 z-[1000] flex items-end justify-center bg-black/40 md:items-center" onClick={onClose}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        onClick={(e) => e.stopPropagation()}
+        className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white p-5 shadow-xl md:rounded-3xl"
+      >
+        <div className="mb-4 flex items-start justify-between gap-3">
+          <div>
+            {eyebrow}
+            <h2 id={titleId} className="text-lg font-bold">
+              {title}
+            </h2>
+          </div>
+          <button type="button" onClick={onClose} className="rounded-full p-1 hover:bg-gray-100" aria-label="Cerrar">
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+        {children}
+      </div>
+    </div>
+  );
 }
 
 export function Chip({

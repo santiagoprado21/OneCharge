@@ -51,6 +51,26 @@ export interface LatLng {
   lng: number;
 }
 
+export type ReportReason = "no_funciona" | "conectores" | "precio" | "ubicacion" | "otro";
+
+export interface StationReport {
+  id: string;
+  stationId: string;
+  reason: ReportReason;
+  comment: string;
+  createdAt: number;
+}
+
+export interface ChargerSuggestion {
+  id: string;
+  name: string;
+  operator: string;
+  comment: string;
+  lat: number;
+  lng: number;
+  createdAt: number;
+}
+
 export interface PaymentMethod {
   id: string;
   label: string;

@@ -4,11 +4,13 @@ import { Zap } from "lucide-react";
 import type { StationView } from "@/lib/filters";
 import { etaMinutes } from "@/lib/geo";
 import { formatCop, formatKm, formatPower } from "@/lib/format";
-import { useAppDispatch } from "./app-state";
+import { useAppDispatch, useAppState } from "./app-state";
 import { OperatorBadge } from "./ui";
 
 export function StationList({ views, reservedStationId }: { views: StationView[]; reservedStationId: string | null }) {
   const dispatch = useAppDispatch();
+  const { reports } = useAppState();
+  const reported = new Set(reports.map((r) => r.stationId));
 
   if (!views.length) {
     return (
@@ -63,6 +65,7 @@ export function StationList({ views, reservedStationId }: { views: StationView[]
                   {formatKm(distanceKm)} · ~{etaMinutes(distanceKm)} min ·{" "}
                   {maxPower === null ? "potencia sin confirmar" : `hasta ${formatPower(maxPower)}`}
                   {isMine ? " · Tu reserva" : availableCount === 0 ? " · Sin cupo ahora" : ""}
+                  {reported.has(station.id) && <span className="text-red-600"> · Reportada</span>}
                 </p>
               </div>
             </button>

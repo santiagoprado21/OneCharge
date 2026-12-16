@@ -45,6 +45,12 @@ conectores). Para activar Open Charge Map:
   se descuenta del total de la carga y no se reembolsa si cancelas o no llegas.
 - Carga simulada y acelerada (1 segundo = 1 minuto) con % de batería, kWh, tiempo y costo en tiempo real.
 - Recibo final con el método de pago elegido (Visa, Nequi o PSE).
+- Reportar problemas de un cargador (no funciona, conectores, precio, ubicación) y sugerir cargadores nuevos
+  marcándolos en el mapa. Por ahora se guardan en el dispositivo y se invita a publicarlos en la fuente de los datos.
+  Si defines `NEXT_PUBLIC_REPORT_WHATSAPP` (número con indicativo, ej. `573001234567`), aparece un botón para
+  enviártelos por WhatsApp.
+- Lista para compartir: ícono propio, imagen de vista previa al pegar el enlace en WhatsApp o redes, y se puede
+  instalar en el celular como app (“Agregar a pantalla de inicio”).
 
 ## Estructura
 
@@ -55,4 +61,7 @@ conectores). Para activar Open Charge Map:
 - `src/lib/filters.ts`: lógica de filtros y orden.
 - `src/lib/charging.ts`: simulación de la carga.
 - `src/components/app-state.tsx`: estado de la app (reserva, carga, filtros).
-- `src/components/`: interfaz (mapa, lista, detalle, reserva, sesión activa).
+- `src/lib/community.ts`: textos de reportes y sugerencias, y enlace a WhatsApp.
+- `src/components/`: interfaz (mapa, lista, detalle, reserva, sesión activa, reportes).
+- `src/app/icon.tsx`, `apple-icon.tsx`, `opengraph-image.tsx`, `manifest.ts`: ícono, imagen para compartir y datos
+  para instalar la app, generados en el build.

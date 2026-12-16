@@ -19,6 +19,11 @@ export const CHARGING_TIME_SCALE = 60;
 /** Potencia que asume la simulación cuando la fuente no publica la del conector (AC típica). */
 export const SIMULATION_FALLBACK_KW = 7.4;
 
+/** Número de WhatsApp (solo dígitos, con indicativo) que recibe reportes. Vacío = solo se guardan en el dispositivo. */
+export const REPORT_WHATSAPP_NUMBER = (process.env.NEXT_PUBLIC_REPORT_WHATSAPP ?? "").replace(/\D/g, "");
+
+export const OCM_ADD_LOCATION_URL = "https://openchargemap.org/poi/add";
+
 export const PAYMENT_METHODS: PaymentMethod[] = [
   { id: "visa", label: "Visa", detail: "•••• 4242" },
   { id: "nequi", label: "Nequi", detail: "300 •••• 1234" },

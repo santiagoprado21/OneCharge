@@ -6,7 +6,7 @@ import { DEFAULT_LOCATION, PAYMENT_METHODS, RESERVATION_FEE, RESERVATION_MARGIN_
 import { DEFAULT_FILTERS, type Filters } from "@/lib/filters";
 import { connectorLabel } from "@/lib/format";
 import { OPERATORS_BY_ID, createStations } from "@/lib/stations";
-import type { ConnectorStatus, LatLng, Session, Station } from "@/lib/types";
+import type { ChargerSuggestion, ConnectorStatus, LatLng, Session, Station, StationReport } from "@/lib/types";
 
 export interface AppState {
   stations: Station[];
@@ -15,6 +15,8 @@ export interface AppState {
   userLocation: LatLng;
   locatedByGps: boolean;
   session: Session;
+  reports: StationReport[];
+  suggestions: ChargerSuggestion[];
 }
 
 export type Action =
@@ -36,9 +38,12 @@ export type Action =
   | { type: "demoSkipToLastMinute"; now: number }
   | { type: "startCharging"; now: number; startSoc: number }
   | { type: "finishCharging"; now: number }
-  | { type: "dismissSession" };
+  | { type: "dismissSession" }
+  | { type: "addReport"; report: StationReport }
+  | { type: "addSuggestion"; suggestion: ChargerSuggestion };
 
 const STORAGE_KEY = "onecharge:session:v2";
+const COMMUNITY_STORAGE_KEY = "onecharge:community:v1";
 
 function setConnectorStatus(stations: Station[], connectorId: string, status: ConnectorStatus): Station[] {
   return stations.map((s) =>
@@ -175,19 +180,29 @@ export function appReducer(state: AppState, action: Action): AppState {
     case "dismissSession":
       if (session.phase === "reserved" || session.phase === "charging") return state;
       return { ...state, session: { phase: "idle" } };
+
+    case "addReport":
+      return { ...state, reports: [action.report, ...state.reports] };
+
+    case "addSuggestion":
+      return { ...state, suggestions: [action.suggestion, ...state.suggestions] };
   }
 }
 
-function loadSession(): Session {
+function loadJson<T>(key: string, fallback: T): T {
   try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    return saved ? (JSON.parse(saved) as Session) : { phase: "idle" };
+    const saved = localStorage.getItem(key);
+    return saved ? (JSON.parse(saved) as T) : fallback;
   } catch {
-    return { phase: "idle" };
+    return fallback;
   }
 }
 
 function initialState(): AppState {
+  const community = loadJson<Pick<AppState, "reports" | "suggestions">>(COMMUNITY_STORAGE_KEY, {
+    reports: [],
+    suggestions: [],
+  });
   const fresh: AppState = {
     stations: createStations(),
     filters: DEFAULT_FILTERS,
@@ -195,8 +210,10 @@ function initialState(): AppState {
     userLocation: DEFAULT_LOCATION,
     locatedByGps: false,
     session: { phase: "idle" },
+    reports: community.reports,
+    suggestions: community.suggestions,
   };
-  const session = loadSession();
+  const session = loadJson<Session>(STORAGE_KEY, { phase: "idle" });
   if (session.phase !== "reserved" && session.phase !== "charging") return { ...fresh, session };
   // La reserva o carga guardada solo se recupera si el conector sigue existiendo en los datos actuales.
   if (!findConnector(fresh.stations, session.stationId, session.connectorId)) return fresh;
@@ -213,6 +230,13 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state.session));
   }, [state.session]);
+
+  useEffect(() => {
+    localStorage.setItem(
+      COMMUNITY_STORAGE_KEY,
+      JSON.stringify({ reports: state.reports, suggestions: state.suggestions }),
+    );
+  }, [state.reports, state.suggestions]);
 
   return (
     <StateContext.Provider value={state}>

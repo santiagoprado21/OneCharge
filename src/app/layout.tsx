@@ -12,9 +12,19 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const title = "OneCharge · Todos los cargadores, una sola app";
+const description =
+  "Encuentra, filtra por velocidad y precio, y reserva cargadores para carros eléctricos de todos los operadores en un solo mapa.";
+const productionHost = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+
 export const metadata: Metadata = {
-  title: "OneCharge · Todos los cargadores, una sola app",
-  description: "Encuentra, reserva y paga cargadores para vehículos eléctricos de cualquier operador.",
+  metadataBase: new URL(productionHost ? `https://${productionHost}` : "http://localhost:3000"),
+  title,
+  description,
+  applicationName: "OneCharge",
+  appleWebApp: { capable: true, title: "OneCharge", statusBarStyle: "default" },
+  openGraph: { type: "website", locale: "es_CO", siteName: "OneCharge", title, description },
+  twitter: { card: "summary_large_image", title, description },
 };
 
 export const viewport: Viewport = {
