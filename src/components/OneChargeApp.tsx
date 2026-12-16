@@ -1,8 +1,8 @@
 "use client";
 
-import { ChevronDown, ChevronUp, CircleHelp, History, LocateFixed, MapPinPlus, Moon, Sun, Zap } from "lucide-react";
+import { CircleHelp, History, LocateFixed, MapPinPlus, Moon, Sun, Zap } from "lucide-react";
 import dynamic from "next/dynamic";
-import { useMemo, useState, type ReactNode } from "react";
+import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { DEFAULT_FILTERS, applyFilters, type StationView } from "@/lib/filters";
 import { CITY, DATA_GENERATED_AT, DATA_SOURCES, OPERATORS_BY_ID } from "@/lib/stations";
 import type { Connector, LatLng } from "@/lib/types";
@@ -11,11 +11,13 @@ import { ReportSheet, SuggestSheet } from "./CommunitySheets";
 import { FilterPanel } from "./FilterPanel";
 import { HistoryView } from "./HistoryView";
 import { useLiveAvailability, useReservationExpiry } from "./hooks";
+import { InstallBanner } from "./InstallBanner";
 import { ONBOARDING_STORAGE_KEY, Onboarding } from "./Onboarding";
 import { ReserveSheet } from "./ReserveSheet";
 import { SessionPanel } from "./SessionPanel";
 import { StationDetail } from "./StationDetail";
 import { StationList } from "./StationList";
+import { SNAP_FRACTION, isDesktop, useBottomSheet } from "./use-bottom-sheet";
 import { useTheme } from "./use-theme";
 
 const StationMap = dynamic(() => import("./StationMap"), {
@@ -44,12 +46,21 @@ function AppShell() {
   const [reportingStationId, setReportingStationId] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
   const [suggestAt, setSuggestAt] = useState<LatLng | null>(null);
-  const [sheetExpanded, setSheetExpanded] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const sheetRef = useRef<HTMLElement>(null);
+  const { snap, setSnap, dragHandlers } = useBottomSheet(rootRef, sheetRef);
+  const contentRef = useRef<HTMLDivElement>(null);
   const [locating, setLocating] = useState(false);
   const [locationError, setLocationError] = useState<string | null>(null);
 
   useLiveAvailability();
   useReservationExpiry();
+
+  const showingList = !selectedStationId && panel === "stations";
+  const listScrollTop = useRef(0);
+  useLayoutEffect(() => {
+    contentRef.current?.scrollTo({ top: showingList ? listScrollTop.current : 0 });
+  }, [selectedStationId, panel, showingList]);
 
   const reservedStationId =
     session.phase === "reserved" || session.phase === "charging" ? session.stationId : null;
@@ -79,9 +90,14 @@ function AppShell() {
   const stationPoints = useMemo(() => stations.map(({ lat, lng }) => ({ lat, lng })), [stations]);
   const reportingStation = stations.find((s) => s.id === reportingStationId) ?? null;
 
+  /** Parte del mapa tapada por el panel en celular, para centrar los pines en la zona visible. */
+  const mapBottomInset = isDesktop()
+    ? 0
+    : Math.round(window.innerHeight * Math.min(SNAP_FRACTION[snap], SNAP_FRACTION.half));
+
   function selectStation(id: string) {
     dispatch({ type: "select", stationId: id });
-    setSheetExpanded(true);
+    if (snap === "peek") setSnap("half");
   }
 
   function closeIntro() {
@@ -92,7 +108,7 @@ function AppShell() {
   function toggleHistory() {
     dispatch({ type: "select", stationId: null });
     setPanel((p) => (p === "history" ? "stations" : "history"));
-    setSheetExpanded(true);
+    setSnap("full");
   }
 
   function openReserve(connector: Connector) {
@@ -120,53 +136,61 @@ function AppShell() {
   }
 
   return (
-    <div className="relative h-dvh w-full overflow-hidden md:flex">
+    <div ref={rootRef} className="group/app relative h-dvh w-full overflow-hidden md:flex">
       <aside
-        className={`absolute inset-x-0 bottom-0 z-20 flex flex-col rounded-t-3xl bg-surface shadow-[0_-8px_30px_rgba(0,0,0,0.12)] transition-[max-height] duration-300 md:static md:h-full md:max-h-none md:w-[420px] md:shrink-0 md:rounded-none md:border-r md:border-gray-200 md:shadow-none ${
-          sheetExpanded ? "max-h-[78dvh]" : "max-h-[46dvh]"
-        }`}
+        ref={sheetRef}
+        className="absolute inset-x-0 bottom-0 z-20 flex h-(--sheet-h) flex-col rounded-t-3xl bg-surface shadow-[0_-8px_30px_rgba(0,0,0,0.12)] transition-[height] duration-300 ease-out group-data-dragging/app:transition-none md:static md:h-full md:w-[420px] md:shrink-0 md:rounded-none md:border-r md:border-gray-200 md:shadow-none md:transition-none"
       >
-        <button
-          type="button"
-          onClick={() => setSheetExpanded((e) => !e)}
-          className="flex w-full justify-center pt-2 text-gray-400 md:hidden"
-          aria-label={sheetExpanded ? "Contraer lista" : "Expandir lista"}
-        >
-          {sheetExpanded ? <ChevronDown className="h-5 w-5" /> : <ChevronUp className="h-5 w-5" />}
-        </button>
+        <div {...dragHandlers} className="shrink-0 touch-pan-x select-none md:select-auto">
+          <button
+            type="button"
+            onClick={() => setSnap(snap === "full" ? "half" : "full")}
+            className="flex w-full justify-center pb-1 pt-2.5 md:hidden"
+            aria-label={snap === "full" ? "Contraer lista" : "Expandir lista"}
+          >
+            <span className="h-1.5 w-10 rounded-full bg-gray-300" />
+          </button>
 
-        <header className="space-y-3 border-b border-gray-100 px-4 pb-3 pt-1 md:pt-4">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex min-w-0 items-center gap-2">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-[#3366ff] to-[#163ad8] text-white shadow-sm shadow-brand-600/30">
-                <Zap className="h-5 w-5 fill-white" />
-              </span>
-              <div className="min-w-0">
-                <h1 className="text-lg font-bold leading-tight">OneCharge</h1>
-                <p className="flex items-center gap-1.5 text-xs text-gray-500">
-                  <span className="h-1.5 w-1.5 animate-live-dot rounded-full bg-green-500" />
-                  <span className="truncate">
-                    <span className="font-semibold text-gray-900">{availableStations}</span> con cupo en {CITY.name}
-                  </span>
-                </p>
+          <header className="space-y-3 border-b border-gray-100 px-4 pb-3 pt-1 md:pt-4">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex min-w-0 items-center gap-2">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-[#3366ff] to-[#163ad8] text-white shadow-sm shadow-brand-600/30">
+                  <Zap className="h-5 w-5 fill-white" />
+                </span>
+                <div className="min-w-0">
+                  <h1 className="text-lg font-bold leading-tight">OneCharge</h1>
+                  <p className="flex items-center gap-1.5 text-xs text-gray-500">
+                    <span className="h-1.5 w-1.5 animate-live-dot rounded-full bg-green-500" />
+                    <span className="truncate">
+                      <span className="font-semibold text-gray-900">{availableStations}</span> con cupo en{" "}
+                      {CITY.name}
+                    </span>
+                  </p>
+                </div>
+              </div>
+              <div className="flex shrink-0 items-center">
+                <IconButton label="Tu actividad" active={panel === "history" && !selectedView} onClick={toggleHistory}>
+                  <History className="h-5 w-5" />
+                </IconButton>
+                <IconButton label={theme === "dark" ? "Modo claro" : "Modo oscuro"} onClick={toggleTheme}>
+                  {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+                </IconButton>
+                <IconButton label="Cómo funciona" onClick={() => setShowIntro(true)}>
+                  <CircleHelp className="h-5 w-5" />
+                </IconButton>
               </div>
             </div>
-            <div className="flex shrink-0 items-center">
-              <IconButton label="Tu actividad" active={panel === "history" && !selectedView} onClick={toggleHistory}>
-                <History className="h-5 w-5" />
-              </IconButton>
-              <IconButton label={theme === "dark" ? "Modo claro" : "Modo oscuro"} onClick={toggleTheme}>
-                {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-              </IconButton>
-              <IconButton label="Cómo funciona" onClick={() => setShowIntro(true)}>
-                <CircleHelp className="h-5 w-5" />
-              </IconButton>
-            </div>
-          </div>
-          {!selectedView && panel === "stations" && <FilterPanel onFocusSearch={() => setSheetExpanded(true)} />}
-        </header>
+            {!selectedView && panel === "stations" && <FilterPanel onFocusSearch={() => setSnap("full")} />}
+          </header>
+        </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto">
+        <div
+          ref={contentRef}
+          onScroll={(e) => {
+            if (showingList) listScrollTop.current = e.currentTarget.scrollTop;
+          }}
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom)] md:pb-0"
+        >
           {selectedView ? (
             <div key={selectedView.station.id} className="animate-fade-in">
               <StationDetail
@@ -187,6 +211,7 @@ function AppShell() {
             </div>
           ) : (
             <div className="animate-fade-in">
+              <InstallBanner />
               <StationList views={views} reservedStationId={reservedStationId} />
             </div>
           )}
@@ -206,6 +231,7 @@ function AppShell() {
           selectedId={selectedStationId}
           reservedStationId={reservedStationId}
           userLocation={userLocation}
+          bottomInset={mapBottomInset}
           picking={picking}
           onSelect={selectStation}
           onPick={(location) => {
@@ -214,8 +240,10 @@ function AppShell() {
           }}
         />
 
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-[550] h-[env(safe-area-inset-top)] bg-linear-to-b from-black/45 to-transparent md:hidden" />
+
         {picking && (
-          <div className="absolute inset-x-3 top-3 z-[600] mx-auto flex max-w-md items-center justify-between gap-3 animate-fade-down rounded-2xl bg-gray-900 px-4 py-3 text-sm text-surface shadow-lg">
+          <div className="absolute inset-x-3 top-[max(0.75rem,env(safe-area-inset-top))] z-[600] mx-auto flex max-w-md items-center justify-between gap-3 animate-fade-down rounded-2xl bg-gray-900 px-4 py-3 text-sm text-surface shadow-lg">
             <span>Toca el mapa donde está el cargador</span>
             <button type="button" onClick={() => setPicking(false)} className="font-semibold text-brand-300">
               Cancelar
@@ -223,7 +251,11 @@ function AppShell() {
           </div>
         )}
 
-        <div className="absolute bottom-[calc(46dvh+0.75rem)] right-3 z-[500] flex flex-col items-end gap-2 md:bottom-auto md:top-3">
+        <div
+          className={`absolute bottom-[calc(var(--sheet-h)+0.75rem)] right-3 z-[500] flex flex-col items-end gap-2 transition-[bottom,opacity] duration-300 ease-out group-data-dragging/app:transition-none md:bottom-auto md:top-3 md:opacity-100 ${
+            snap === "full" ? "pointer-events-none opacity-0 md:pointer-events-auto" : ""
+          }`}
+        >
           <button
             type="button"
             onClick={locate}
@@ -237,7 +269,7 @@ function AppShell() {
             type="button"
             onClick={() => {
               setPicking(true);
-              setSheetExpanded(false);
+              setSnap("peek");
             }}
             className="flex items-center gap-1.5 rounded-full bg-surface px-3 py-2 text-sm font-medium shadow-md hover:bg-gray-50"
           >
@@ -251,7 +283,7 @@ function AppShell() {
       </main>
 
       {session.phase !== "idle" && (
-        <div className="pointer-events-none absolute inset-x-0 top-3 z-30 flex justify-center px-3 md:bottom-6 md:left-[420px] md:top-auto">
+        <div className="pointer-events-none absolute inset-x-0 top-[max(0.75rem,env(safe-area-inset-top))] z-30 flex justify-center px-3 md:bottom-6 md:left-[420px] md:top-auto">
           <div key={session.phase} className="pointer-events-auto w-full max-w-md animate-fade-down">
             <SessionPanel />
           </div>
@@ -292,7 +324,7 @@ function IconButton({
       onClick={onClick}
       aria-label={label}
       title={label}
-      className={`flex h-9 w-9 items-center justify-center rounded-full transition-colors ${
+      className={`flex h-10 w-10 items-center justify-center rounded-full transition-colors md:h-9 md:w-9 ${
         active ? "bg-brand-50 text-brand-700" : "text-gray-500 hover:bg-gray-100 hover:text-gray-800"
       }`}
     >

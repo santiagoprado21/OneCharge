@@ -124,6 +124,39 @@ body {
   font-family: var(--font-geist-sans), system-ui, sans-serif;
 }
 
+/* Celular: que se sienta como app y no como página web. */
+
+html,
+body {
+  overscroll-behavior: none;
+}
+
+body {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a,
+input,
+label {
+  touch-action: manipulation;
+}
+
+/* Safari en iPhone hace zoom al enfocar un campo con letra menor a 16 px. */
+@media (max-width: 767px) {
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+
+  /* El panel tapa la esquina inferior del mapa, así que el crédito de OpenStreetMap sube. */
+  .leaflet-bottom.leaflet-right {
+    top: env(safe-area-inset-top);
+    bottom: auto;
+  }
+}
+
 /* Mapa */
 
 .dark .leaflet-container {

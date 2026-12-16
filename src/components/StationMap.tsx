@@ -55,28 +55,42 @@ const suggestionIcon = L.divIcon({
   html: `<div class="oc-pin oc-pin--suggested" style="--pin:#6b7280;width:30px;height:30px"><span>?</span></div>`,
 });
 
-/** Vuela al objetivo cuando cambia; ignora el valor inicial para no pisar el encuadre de apertura. */
-function FlyTo({ target, minZoom = 0 }: { target: LatLng | null; minZoom?: number }) {
+/**
+ * Vuela al objetivo cuando cambia; ignora el valor inicial para no pisar el encuadre de apertura.
+ * `bottomInset` es la franja inferior tapada por el panel: el objetivo queda centrado en la parte visible.
+ */
+function FlyTo({ target, minZoom = 0, bottomInset }: { target: LatLng | null; minZoom?: number; bottomInset: number }) {
   const map = useMap();
   const lat = target?.lat;
   const lng = target?.lng;
   const initial = useRef({ lat, lng });
+  const inset = useRef(bottomInset);
+  useEffect(() => {
+    inset.current = bottomInset;
+  }, [bottomInset]);
   useEffect(() => {
     if (lat === undefined || lng === undefined) return;
     if (initial.current.lat === lat && initial.current.lng === lng) return;
     initial.current = { lat: undefined, lng: undefined };
-    map.flyTo([lat, lng], Math.max(map.getZoom(), minZoom), { duration: 0.6 });
+    const zoom = Math.max(map.getZoom(), minZoom);
+    const center = map.unproject(map.project([lat, lng], zoom).add([0, inset.current / 2]), zoom);
+    map.flyTo(center, zoom, { duration: 0.6 });
   }, [map, lat, lng, minZoom]);
   return null;
 }
 
-function FitOnOpen({ points }: { points: LatLng[] }) {
+function FitOnOpen({ points, bottomInset }: { points: LatLng[]; bottomInset: number }) {
   const map = useMap();
   const done = useRef(false);
+  const inset = useRef(bottomInset);
   useEffect(() => {
     if (done.current || points.length < 2) return;
     done.current = true;
-    map.fitBounds(L.latLngBounds(points.map((p) => [p.lat, p.lng])), { padding: [40, 40], maxZoom: 14 });
+    map.fitBounds(L.latLngBounds(points.map((p) => [p.lat, p.lng])), {
+      paddingTopLeft: [40, 40],
+      paddingBottomRight: [40, 40 + inset.current],
+      maxZoom: 14,
+    });
   }, [map, points]);
   return null;
 }
@@ -100,6 +114,7 @@ interface Props {
   selectedId: string | null;
   reservedStationId: string | null;
   userLocation: LatLng;
+  bottomInset: number;
   picking: boolean;
   onSelect: (id: string) => void;
   onPick: (location: LatLng) => void;
@@ -112,6 +127,7 @@ export default function StationMap({
   selectedId,
   reservedStationId,
   userLocation,
+  bottomInset,
   picking,
   onSelect,
   onPick,
@@ -155,10 +171,10 @@ export default function StationMap({
           </Tooltip>
         </Marker>
       ))}
-      <FitOnOpen points={allStations} />
+      <FitOnOpen points={allStations} bottomInset={bottomInset} />
       <PickLocation active={picking} onPick={onPick} />
-      <FlyTo target={selected} minZoom={15} />
-      <FlyTo target={userLocation} />
+      <FlyTo target={selected} minZoom={15} bottomInset={bottomInset} />
+      <FlyTo target={userLocation} bottomInset={bottomInset} />
     </MapContainer>
   );
 }

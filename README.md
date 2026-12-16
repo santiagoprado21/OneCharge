@@ -55,7 +55,10 @@ conectores). Para activar Open Charge Map:
   Si defines `NEXT_PUBLIC_REPORT_WHATSAPP` (número con indicativo, ej. `573001234567`), aparece un botón para
   enviártelos por WhatsApp.
 - Lista para compartir: ícono propio, imagen de vista previa al pegar el enlace en WhatsApp o redes, y se puede
-  instalar en el celular como app (“Agregar a pantalla de inicio”).
+  instalar en el celular como app (“Agregar a pantalla de inicio”), con un aviso que explica cómo hacerlo.
+- Pensada para celular: el panel se arrastra con el dedo entre tres alturas, las hojas se cierran deslizando hacia
+  abajo, la bienvenida se pasa deslizando, respeta el notch y la barra de inicio del iPhone, y el pin elegido queda
+  centrado en la parte visible del mapa.
 
 ## Estructura
 
@@ -68,6 +71,7 @@ conectores). Para activar Open Charge Map:
 - `src/components/app-state.tsx`: estado de la app (reserva, carga, filtros).
 - `src/lib/community.ts`: textos de reportes y sugerencias, y enlace a WhatsApp.
 - `src/lib/theme.ts` y `src/components/use-theme.ts`: modo claro/oscuro.
+- `src/components/use-bottom-sheet.ts`: panel inferior arrastrable en celular.
 - `src/components/`: interfaz (mapa, lista, detalle, reserva, sesión activa, reportes).
 - `src/app/icon.tsx`, `apple-icon.tsx`, `opengraph-image.tsx`, `manifest.ts`: ícono, imagen para compartir y datos
   para instalar la app, generados en el build.

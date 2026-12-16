@@ -11,7 +11,8 @@ export const BRAND = {
 const BOLT_PATH =
   "M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z";
 
-export function BrandMark({ size, radius }: { size: number; radius: number }) {
+/** `boltScale` controla el tamaño del rayo; el ícono "maskable" de Android lo necesita más pequeño. */
+export function BrandMark({ size, radius, boltScale = 0.6 }: { size: number; radius: number; boltScale?: number }) {
   return (
     <div
       style={{
@@ -24,7 +25,7 @@ export function BrandMark({ size, radius }: { size: number; radius: number }) {
         justifyContent: "center",
       }}
     >
-      <svg width={size * 0.6} height={size * 0.6} viewBox="0 0 24 24">
+      <svg width={size * boltScale} height={size * boltScale} viewBox="0 0 24 24">
         <path d={BOLT_PATH} fill="white" />
       </svg>
     </div>

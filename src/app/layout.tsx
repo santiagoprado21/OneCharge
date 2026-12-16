@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { BRAND } from "@/components/BrandMark";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
@@ -24,7 +23,8 @@ export const metadata: Metadata = {
   title,
   description,
   applicationName: "OneCharge",
-  appleWebApp: { capable: true, title: "OneCharge", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "OneCharge", statusBarStyle: "black-translucent" },
+  formatDetection: { telephone: false },
   openGraph: { type: "website", locale: "es_CO", siteName: "OneCharge", title, description },
   twitter: { card: "summary_large_image", title, description },
 };
@@ -32,7 +32,12 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: BRAND.main,
+  viewportFit: "cover",
+  interactiveWidget: "resizes-content",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0c111d" },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

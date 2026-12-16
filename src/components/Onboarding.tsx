@@ -1,7 +1,7 @@
 "use client";
 
 import { Navigation } from "lucide-react";
-import { useId, useState, type CSSProperties } from "react";
+import { useId, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { RESERVATION_MARGIN_MIN } from "@/lib/config";
 import { CITY, OPERATORS } from "@/lib/stations";
 
@@ -36,6 +36,17 @@ export function Onboarding({ onClose }: { onClose: () => void }) {
   const titleId = useId();
   const last = step === STEPS.length - 1;
   const { title, text, Art } = STEPS[step];
+  const swipeStart = useRef<{ x: number; y: number } | null>(null);
+
+  function onSwipeEnd(e: PointerEvent<HTMLDivElement>) {
+    const start = swipeStart.current;
+    swipeStart.current = null;
+    if (!start) return;
+    const dx = e.clientX - start.x;
+    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(e.clientY - start.y)) return;
+    if (dx < 0 && !last) setStep(step + 1);
+    if (dx > 0 && step > 0) setStep(step - 1);
+  }
 
   return (
     <div className="fixed inset-0 z-[1100] flex animate-fade-in items-center justify-center bg-black/50 md:p-6">
@@ -43,14 +54,17 @@ export function Onboarding({ onClose }: { onClose: () => void }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="flex h-full w-full flex-col overflow-hidden bg-surface md:h-auto md:max-w-md md:rounded-3xl md:shadow-2xl"
+        onPointerDown={(e) => (swipeStart.current = { x: e.clientX, y: e.clientY })}
+        onPointerUp={onSwipeEnd}
+        onPointerCancel={() => (swipeStart.current = null)}
+        className="flex h-full w-full touch-pan-y select-none flex-col overflow-hidden bg-surface md:h-auto md:max-w-md md:rounded-3xl md:shadow-2xl"
       >
         <div className="relative flex h-[52%] shrink-0 items-center justify-center overflow-hidden bg-linear-to-br from-[#0b1440] via-[#163ad8] to-[#3366ff] md:h-80">
           <div className="pointer-events-none absolute -left-20 -top-20 h-64 w-64 rounded-full bg-sky-400/25 blur-3xl" />
           <button
             type="button"
             onClick={onClose}
-            className="absolute right-4 top-4 z-10 rounded-full bg-white/15 px-3 py-1 text-sm font-medium text-white hover:bg-white/25"
+            className="absolute right-4 top-[max(1rem,env(safe-area-inset-top))] z-10 rounded-full bg-white/15 px-3 py-1 text-sm font-medium text-white hover:bg-white/25"
           >
             Saltar
           </button>
@@ -59,7 +73,7 @@ export function Onboarding({ onClose }: { onClose: () => void }) {
           </div>
         </div>
 
-        <div className="flex flex-1 flex-col p-6">
+        <div className="flex flex-1 flex-col px-6 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
           <div key={step} className="animate-fade-up">
             <p className="text-xs font-semibold uppercase tracking-widest text-brand-700">
               Paso {step + 1} de {STEPS.length}

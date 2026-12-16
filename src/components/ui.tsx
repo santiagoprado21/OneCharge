@@ -1,5 +1,5 @@
 import { MapPinned, Navigation, X } from "lucide-react";
-import { useId, type ReactNode } from "react";
+import { useId, useRef, type PointerEvent, type ReactNode } from "react";
 import { speedTier } from "@/lib/filters";
 import { googleMapsUrl, wazeUrl } from "@/lib/geo";
 import { OPERATORS_BY_ID } from "@/lib/stations";
@@ -81,28 +81,74 @@ export function Sheet({
   children: ReactNode;
 }) {
   const titleId = useId();
+  const panelRef = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ pointerId: number; startY: number; startTime: number; dy: number } | null>(null);
+
+  function moveTo(offset: string, animate: boolean) {
+    const panel = panelRef.current;
+    if (!panel) return;
+    panel.style.transition = animate ? "translate 0.22s ease-out" : "none";
+    panel.style.translate = offset;
+  }
+
+  // Arrastrar hacia abajo desde el encabezado cierra la hoja, como en las apps nativas.
+  const dragHandlers = {
+    onPointerDown(e: PointerEvent<HTMLDivElement>) {
+      if (window.matchMedia("(min-width: 768px)").matches) return;
+      if ((e.target as HTMLElement).closest("button, a")) return;
+      drag.current = { pointerId: e.pointerId, startY: e.clientY, startTime: e.timeStamp, dy: 0 };
+    },
+    onPointerMove(e: PointerEvent<HTMLDivElement>) {
+      const d = drag.current;
+      if (!d || d.pointerId !== e.pointerId) return;
+      if (d.dy === 0) e.currentTarget.setPointerCapture(e.pointerId);
+      d.dy = Math.max(0, e.clientY - d.startY);
+      moveTo(`0 ${d.dy}px`, false);
+    },
+    onPointerUp(e: PointerEvent<HTMLDivElement>) {
+      const d = drag.current;
+      drag.current = null;
+      if (!d || d.pointerId !== e.pointerId) return;
+      const flick = d.dy / Math.max(1, e.timeStamp - d.startTime) > 0.5;
+      if (d.dy > 120 || (flick && d.dy > 40)) {
+        moveTo("0 100%", true);
+        setTimeout(onClose, 200);
+      } else {
+        moveTo("0 0", true);
+      }
+    },
+    onPointerCancel() {
+      drag.current = null;
+      moveTo("0 0", true);
+    },
+  };
+
   return (
     <div
       className="fixed inset-0 z-[1000] flex animate-fade-in items-end justify-center bg-black/40 md:items-center"
       onClick={onClose}
     >
       <div
+        ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         onClick={(e) => e.stopPropagation()}
-        className="max-h-[92dvh] w-full max-w-md animate-sheet-up overflow-y-auto rounded-t-3xl bg-surface p-5 shadow-xl md:animate-fade-up md:rounded-3xl"
+        className="max-h-[92dvh] w-full max-w-md animate-sheet-up overflow-y-auto overscroll-contain rounded-t-3xl bg-surface px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-xl md:animate-fade-up md:rounded-3xl md:pb-5"
       >
-        <div className="mb-4 flex items-start justify-between gap-3">
-          <div>
-            {eyebrow}
-            <h2 id={titleId} className="text-lg font-bold">
-              {title}
-            </h2>
+        <div {...dragHandlers} className="sticky top-0 z-10 -mx-5 touch-none bg-surface px-5 pt-2.5 md:touch-auto md:pt-5">
+          <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-gray-300 md:hidden" />
+          <div className="mb-4 flex items-start justify-between gap-3">
+            <div>
+              {eyebrow}
+              <h2 id={titleId} className="text-lg font-bold">
+                {title}
+              </h2>
+            </div>
+            <button type="button" onClick={onClose} className="rounded-full p-2 hover:bg-gray-100" aria-label="Cerrar">
+              <X className="h-5 w-5" />
+            </button>
           </div>
-          <button type="button" onClick={onClose} className="rounded-full p-1 hover:bg-gray-100" aria-label="Cerrar">
-            <X className="h-5 w-5" />
-          </button>
         </div>
         {children}
       </div>
