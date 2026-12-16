@@ -55,7 +55,7 @@ export function FilterPanel({ onFocusSearch }: { onFocusSearch?: () => void }) {
           <SlidersHorizontal className="h-4 w-4" />
           Filtros
           {activeCount > 0 && (
-            <span className="ml-0.5 rounded-full bg-brand-600 px-1.5 text-xs text-white">{activeCount}</span>
+            <span className="ml-0.5 rounded-full bg-brand-600 px-1.5 text-xs text-on-brand">{activeCount}</span>
           )}
         </button>
       </div>

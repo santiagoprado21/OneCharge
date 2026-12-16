@@ -80,7 +80,7 @@ export function InstallBanner() {
         <button
           type="button"
           onClick={install}
-          className="shrink-0 rounded-full bg-brand-600 px-3 py-1.5 text-sm font-semibold text-white hover:brightness-110"
+          className="shrink-0 rounded-full bg-brand-600 px-3 py-1.5 text-sm font-semibold text-on-brand hover:bg-brand-500"
         >
           {prompt ? "Instalar" : "Cómo"}
         </button>

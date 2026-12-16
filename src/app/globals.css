@@ -7,19 +7,38 @@
   --font-mono: var(--font-geist-mono);
 }
 
-/* Color de marca. Debe coincidir con BRAND en src/components/BrandMark.tsx (íconos e imagen para compartir). */
+/*
+ * Marca monocromática: negro en modo claro, blanco en modo oscuro. Debe coincidir con BRAND en
+ * src/components/BrandMark.tsx (íconos e imagen para compartir).
+ */
 @theme {
-  --color-brand-50: #eef4ff;
-  --color-brand-100: #d9e6ff;
-  --color-brand-200: #bcd3ff;
-  --color-brand-300: #8eb6ff;
-  --color-brand-400: #598dff;
-  --color-brand-500: #3366ff;
-  --color-brand-600: #1d4ef5;
-  --color-brand-700: #163ad8;
-  --color-brand-800: #1832af;
-  --color-brand-900: #1a308a;
-  --color-brand-950: #0b1440;
+  --color-brand-50: #f5f5f5;
+  --color-brand-100: #ebebeb;
+  --color-brand-200: #d4d4d4;
+  --color-brand-300: #a3a3a3;
+  --color-brand-400: #737373;
+  --color-brand-500: #404040;
+  --color-brand-600: #171717;
+  --color-brand-700: #0a0a0a;
+  --color-brand-800: #0a0a0a;
+  --color-brand-900: #000000;
+  --color-brand-950: #000000;
+
+  /* Texto sobre fondos bg-brand-600: blanco sobre negro, o negro sobre blanco en modo oscuro. */
+  --color-on-brand: #ffffff;
+
+  /* Grises neutros (sin el tinte azulado de los grises de Tailwind). */
+  --color-gray-50: #fafafa;
+  --color-gray-100: #f5f5f5;
+  --color-gray-200: #e5e5e5;
+  --color-gray-300: #d4d4d4;
+  --color-gray-400: #a3a3a3;
+  --color-gray-500: #737373;
+  --color-gray-600: #525252;
+  --color-gray-700: #404040;
+  --color-gray-800: #262626;
+  --color-gray-900: #171717;
+  --color-gray-950: #0a0a0a;
 
   /* Fondo de paneles y tarjetas; en modo oscuro cambia de blanco a casi negro. */
   --color-surface: #ffffff;
@@ -72,27 +91,31 @@
  */
 .dark {
   color-scheme: dark;
-  --color-surface: #0c111d;
+  --color-surface: #0a0a0a;
 
-  --color-gray-50: #121826;
-  --color-gray-100: #1a2132;
-  --color-gray-200: #252d40;
-  --color-gray-300: #343d52;
-  --color-gray-400: #5b6478;
-  --color-gray-500: #8a93a6;
-  --color-gray-600: #a7afbf;
-  --color-gray-700: #c5cbd6;
-  --color-gray-800: #dce0e8;
-  --color-gray-900: #eef0f5;
-  --color-gray-950: #f8f9fb;
+  --color-gray-50: #141414;
+  --color-gray-100: #1c1c1c;
+  --color-gray-200: #2a2a2a;
+  --color-gray-300: #3a3a3a;
+  --color-gray-400: #5e5e5e;
+  --color-gray-500: #8f8f8f;
+  --color-gray-600: #ababab;
+  --color-gray-700: #c9c9c9;
+  --color-gray-800: #e0e0e0;
+  --color-gray-900: #f2f2f2;
+  --color-gray-950: #fafafa;
 
-  --color-brand-50: #0f1a3d;
-  --color-brand-100: #142559;
-  --color-brand-200: #1b3280;
-  --color-brand-300: #2747b0;
-  --color-brand-700: #8eb6ff;
-  --color-brand-800: #bcd3ff;
-  --color-brand-900: #d9e6ff;
+  --color-brand-50: #1a1a1a;
+  --color-brand-100: #242424;
+  --color-brand-200: #333333;
+  --color-brand-300: #4d4d4d;
+  --color-brand-400: #8f8f8f;
+  --color-brand-500: #d4d4d4;
+  --color-brand-600: #fafafa;
+  --color-brand-700: #f5f5f5;
+  --color-brand-800: #ffffff;
+  --color-brand-900: #ffffff;
+  --color-on-brand: #0a0a0a;
 
   --color-green-100: #0f2e1d;
   --color-green-800: #86efac;
@@ -114,7 +137,7 @@
   --color-sky-800: #7dd3fc;
   --color-violet-100: #261a47;
   --color-violet-800: #c4b5fd;
-  --color-slate-100: #1c2433;
+  --color-slate-100: #1f1f1f;
   --color-slate-700: #cbd5e1;
 }
 
@@ -159,27 +182,32 @@ label {
 
 /* Mapa */
 
+/* Mapa apagado para que resalten los pines de disponibilidad. */
+.leaflet-tile-pane {
+  filter: saturate(0.45) contrast(1.02);
+}
+
 .dark .leaflet-container {
-  background: #0c111d;
+  background: #0a0a0a;
 }
 
 .dark .leaflet-tile-pane {
-  filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9) saturate(0.6);
+  filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9) saturate(0.2);
 }
 
 .dark .leaflet-control-attribution {
-  background: rgb(12 17 29 / 0.8) !important;
-  color: #8a93a6;
+  background: rgb(10 10 10 / 0.8) !important;
+  color: #8f8f8f;
 }
 
 .dark .leaflet-control-attribution a {
-  color: #8eb6ff;
+  color: #e0e0e0;
 }
 
 .dark .leaflet-tooltip {
-  background: #1a2132;
-  border-color: #252d40;
-  color: #eef0f5;
+  background: #1c1c1c;
+  border-color: #2a2a2a;
+  color: #f2f2f2;
 }
 
 .oc-pin-wrap {
@@ -227,7 +255,7 @@ label {
 }
 
 .oc-pin--selected {
-  box-shadow: 0 0 0 4px rgb(29 78 245 / 0.35), 0 4px 12px rgb(0 0 0 / 0.35);
+  box-shadow: 0 0 0 4px rgb(23 23 23 / 0.3), 0 4px 12px rgb(0 0 0 / 0.35);
   animation: oc-drop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both;
 }
 
@@ -288,7 +316,7 @@ label {
 .oc-battery-fill {
   position: relative;
   overflow: hidden;
-  background-image: linear-gradient(90deg, #3366ff, #38bdf8);
+  background-image: linear-gradient(90deg, #d4d4d4, #ffffff);
   transition: width 0.5s linear;
 }
 
@@ -301,7 +329,7 @@ label {
   position: absolute;
   inset: 0;
   width: 40%;
-  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.45), transparent);
+  background: linear-gradient(90deg, transparent, rgb(0 0 0 / 0.14), transparent);
   animation: oc-shine 1.6s ease-in-out infinite;
 }
 

@@ -163,7 +163,7 @@ export function StationDetail({ view, onReserve, onReport }: Props) {
                       type="button"
                       disabled={!canReserve}
                       onClick={() => onReserve(c)}
-                      className="mt-3 w-full rounded-lg bg-brand-600 py-2 text-sm font-semibold text-white hover:brightness-110 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500"
+                      className="mt-3 w-full rounded-lg bg-brand-600 py-2 text-sm font-semibold text-on-brand hover:bg-brand-500 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500"
                     >
                       {hasActiveSession ? "Ya tienes una reserva o carga activa" : "Reservar este conector"}
                     </button>

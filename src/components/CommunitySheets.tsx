@@ -33,7 +33,7 @@ function Submitted({
           href={whatsapp}
           target="_blank"
           rel="noreferrer"
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 py-3 font-semibold text-white"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 py-3 font-semibold text-on-brand"
         >
           <MessageCircle className="h-5 w-5" /> Enviar por WhatsApp
         </a>
@@ -130,7 +130,7 @@ export function ReportSheet({ station, onClose }: { station: Station; onClose: (
               className={inputClass}
             />
           </Field>
-          <button type="submit" className="w-full rounded-xl bg-brand-600 py-3 font-semibold text-white">
+          <button type="submit" className="w-full rounded-xl bg-brand-600 py-3 font-semibold text-on-brand">
             Enviar reporte
           </button>
         </form>
@@ -206,7 +206,7 @@ export function SuggestSheet({ location, onClose }: { location: LatLng; onClose:
               className={inputClass}
             />
           </Field>
-          <button type="submit" className="w-full rounded-xl bg-brand-600 py-3 font-semibold text-white">
+          <button type="submit" className="w-full rounded-xl bg-brand-600 py-3 font-semibold text-on-brand">
             Enviar sugerencia
           </button>
         </form>

@@ -175,7 +175,7 @@ export function Chip({
       aria-pressed={active}
       className={`shrink-0 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors ${
         active
-          ? "border-brand-600 bg-brand-600 text-white"
+          ? "border-brand-600 bg-brand-600 text-on-brand"
           : "border-gray-200 bg-surface text-gray-700 hover:border-gray-300"
       }`}
     >

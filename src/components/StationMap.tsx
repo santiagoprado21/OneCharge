@@ -69,6 +69,9 @@ function useLatest<T>(value: T) {
   return ref;
 }
 
+/** Azul de "tu ubicación", igual que en los demás mapas. Debe coincidir con .oc-me en globals.css. */
+const LOCATION_BLUE = "#1d4ef5";
+
 const userIcon = L.divIcon({
   className: "",
   iconSize: [22, 22],
@@ -185,7 +188,7 @@ export default function StationMap({
           center={[userLocation.lat, userLocation.lng]}
           radius={accuracyM}
           interactive={false}
-          pathOptions={{ stroke: false, fillColor: BRAND.main, fillOpacity: 0.12 }}
+          pathOptions={{ stroke: false, fillColor: LOCATION_BLUE, fillOpacity: 0.12 }}
         />
       )}
       {locatedByGps ? (

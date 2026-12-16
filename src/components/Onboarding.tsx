@@ -59,8 +59,8 @@ export function Onboarding({ onClose }: { onClose: () => void }) {
         onPointerCancel={() => (swipeStart.current = null)}
         className="flex h-full w-full touch-pan-y select-none flex-col overflow-hidden bg-surface md:h-auto md:max-w-md md:rounded-3xl md:shadow-2xl"
       >
-        <div className="relative flex h-[52%] shrink-0 items-center justify-center overflow-hidden bg-linear-to-br from-[#0b1440] via-[#163ad8] to-[#3366ff] md:h-80">
-          <div className="pointer-events-none absolute -left-20 -top-20 h-64 w-64 rounded-full bg-sky-400/25 blur-3xl" />
+        <div className="relative flex h-[52%] shrink-0 items-center justify-center overflow-hidden bg-linear-to-br from-black via-[#141414] to-[#2e2e2e] md:h-80">
+          <div className="pointer-events-none absolute -left-20 -top-20 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
           <button
             type="button"
             onClick={onClose}
@@ -109,7 +109,7 @@ export function Onboarding({ onClose }: { onClose: () => void }) {
               <button
                 type="button"
                 onClick={() => (last ? onClose() : setStep(step + 1))}
-                className="flex-1 rounded-xl bg-brand-600 py-3 font-semibold text-white hover:brightness-110"
+                className="flex-1 rounded-xl bg-brand-600 py-3 font-semibold text-on-brand hover:bg-brand-500"
               >
                 {last ? "Empezar" : "Siguiente"}
               </button>
@@ -150,7 +150,7 @@ function MapArt() {
               <span>{i + 1}</span>
             </div>
           </div>
-          <span className="whitespace-nowrap rounded-full bg-white/90 px-2 py-0.5 text-[11px] font-semibold text-[#0b1440]">
+          <span className="whitespace-nowrap rounded-full bg-white/90 px-2 py-0.5 text-[11px] font-semibold text-[#0a0a0a]">
             {op.name}
           </span>
         </div>
@@ -161,21 +161,21 @@ function MapArt() {
 
 function ReserveArt() {
   return (
-    <div className="w-64 animate-fade-up rounded-2xl bg-white p-4 text-[#0b1440] shadow-2xl">
+    <div className="w-64 animate-fade-up rounded-2xl bg-white p-4 text-[#0a0a0a] shadow-2xl">
       <div className="flex flex-wrap gap-1.5">
         {["Rápida", "Disponible", "$ 1.600/kWh"].map((t) => (
-          <span key={t} className="rounded-full bg-[#eef4ff] px-2 py-0.5 text-[11px] font-semibold text-[#163ad8]">
+          <span key={t} className="rounded-full bg-[#f0f0f0] px-2 py-0.5 text-[11px] font-semibold text-[#171717]">
             {t}
           </span>
         ))}
       </div>
-      <p className="mt-3 text-xs text-[#5b6478]">Te guardamos el cargador</p>
+      <p className="mt-3 text-xs text-[#737373]">Te guardamos el cargador</p>
       <p className="font-mono text-4xl font-bold tabular-nums">12:00</p>
-      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#eef4ff]">
-        <div className="h-full w-3/4 rounded-full bg-[#1d4ef5]" />
+      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#f0f0f0]">
+        <div className="h-full w-3/4 rounded-full bg-[#171717]" />
       </div>
-      <p className="mt-2 text-xs text-[#5b6478]">
-        7 min de camino <span className="font-semibold text-[#0b1440]">+ {RESERVATION_MARGIN_MIN} min de margen</span>
+      <p className="mt-2 text-xs text-[#737373]">
+        7 min de camino <span className="font-semibold text-[#0a0a0a]">+ {RESERVATION_MARGIN_MIN} min de margen</span>
       </p>
     </div>
   );
@@ -184,13 +184,13 @@ function ReserveArt() {
 function PayArt() {
   return (
     <div className="w-64 animate-fade-up space-y-3">
-      <div className="flex items-center justify-center gap-2 rounded-xl bg-[#33ccff] py-3 font-semibold text-[#0b1440] shadow-lg">
+      <div className="flex items-center justify-center gap-2 rounded-xl bg-[#33ccff] py-3 font-semibold text-[#0a0a0a] shadow-lg">
         <Navigation className="h-4 w-4" /> Ir con Waze
       </div>
       <div className="rounded-2xl bg-white/10 p-3 text-white">
         <div className="flex items-baseline justify-between">
           <span className="text-3xl font-bold tabular-nums">80%</span>
-          <span className="text-xs text-sky-200">+312 km</span>
+          <span className="text-xs text-white/70">+312 km</span>
         </div>
         <div className="mt-2 h-6 rounded-lg border-2 border-white/30 p-0.5">
           <div className="oc-battery-fill oc-battery-fill--charging h-full w-4/5 rounded-md" />
@@ -198,7 +198,7 @@ function PayArt() {
       </div>
       <div className="flex justify-center gap-2">
         {["Nequi", "PSE", "Visa"].map((p) => (
-          <span key={p} className="rounded-lg bg-white px-3 py-1.5 text-xs font-bold text-[#0b1440]">
+          <span key={p} className="rounded-lg bg-white px-3 py-1.5 text-xs font-bold text-[#0a0a0a]">
             {p}
           </span>
         ))}

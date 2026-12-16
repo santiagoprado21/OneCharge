@@ -142,8 +142,8 @@ function AppShell() {
           <header className="space-y-3 border-b border-gray-100 px-4 pb-3 pt-1 md:pt-4">
             <div className="flex items-center justify-between gap-2">
               <div className="flex min-w-0 items-center gap-2">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-[#3366ff] to-[#163ad8] text-white shadow-sm shadow-brand-600/30">
-                  <Zap className="h-5 w-5 fill-white" />
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-on-brand shadow-sm">
+                  <Zap className="h-5 w-5 fill-current" />
                 </span>
                 <div className="min-w-0">
                   <h1 className="text-lg font-bold leading-tight">OneCharge</h1>

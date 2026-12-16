@@ -2,10 +2,10 @@
 
 // Debe coincidir con la paleta --color-brand-* de globals.css.
 export const BRAND = {
-  light: "#3366ff",
-  main: "#1d4ef5",
-  dark: "#163ad8",
-  night: "#0b1440",
+  light: "#3a3a3a",
+  main: "#171717",
+  dark: "#0a0a0a",
+  night: "#000000",
 };
 
 const BOLT_PATH =

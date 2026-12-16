@@ -42,8 +42,12 @@ export function StationList({ views, reservedStationId }: { views: StationView[]
               className="flex w-full gap-3 px-4 py-3 text-left hover:bg-gray-50"
             >
               <div
-                className={`mt-0.5 flex h-10 w-10 shrink-0 flex-col items-center justify-center rounded-xl text-white ${
-                  isMine ? "bg-brand-600" : availableCount > 0 ? "bg-green-600" : "bg-gray-400"
+                className={`mt-0.5 flex h-10 w-10 shrink-0 flex-col items-center justify-center rounded-xl ${
+                  isMine
+                    ? "bg-brand-600 text-on-brand"
+                    : availableCount > 0
+                      ? "bg-green-600 text-white"
+                      : "bg-gray-400 text-white"
                 }`}
               >
                 <Zap className="h-4 w-4" />
