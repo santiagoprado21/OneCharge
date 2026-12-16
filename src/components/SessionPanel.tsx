@@ -1,14 +1,14 @@
 "use client";
 
-import { BatteryCharging, CircleCheck, Navigation, Timer, TriangleAlert } from "lucide-react";
+import { BatteryCharging, CircleCheck, Timer, TriangleAlert } from "lucide-react";
 import { useState } from "react";
 import { chargingProgress } from "@/lib/charging";
 import { CHARGING_TIME_SCALE, RESERVATION_FEE, SIMULATION_FALLBACK_KW } from "@/lib/config";
-import { directionsUrl } from "@/lib/geo";
 import { connectorLabel, formatCop, formatCountdown } from "@/lib/format";
 import type { Receipt, Session } from "@/lib/types";
 import { findConnector, useAppDispatch, useAppState } from "./app-state";
 import { useNow } from "./hooks";
+import { NavigateButtons } from "./ui";
 
 const cardClass = "w-full rounded-2xl border border-gray-200 bg-white p-4 shadow-lg";
 
@@ -64,21 +64,14 @@ function ReservedCard({ session }: { session: Extract<Session, { phase: "reserve
         />
       </div>
 
-      <div className="mt-3 grid grid-cols-2 gap-2">
-        <a
-          href={directionsUrl(station)}
-          target="_blank"
-          rel="noreferrer"
-          className="flex items-center justify-center gap-1.5 rounded-xl border border-gray-200 py-2.5 text-sm font-semibold"
-        >
-          <Navigation className="h-4 w-4" /> Cómo llegar
-        </a>
+      <div className="mt-3 space-y-2">
+        <NavigateButtons to={station} />
         <button
           type="button"
           onClick={() =>
             dispatch({ type: "startCharging", now: Date.now(), startSoc: 15 + Math.round(Math.random() * 20) })
           }
-          className="flex items-center justify-center gap-1.5 rounded-xl bg-brand-600 py-2.5 text-sm font-semibold text-white hover:bg-brand-700"
+          className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-brand-600 py-2.5 text-sm font-semibold text-white hover:bg-brand-700"
         >
           <BatteryCharging className="h-4 w-4" /> Llegué, cargar
         </button>

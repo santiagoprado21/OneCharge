@@ -1,8 +1,9 @@
-import { X } from "lucide-react";
+import { MapPinned, Navigation, X } from "lucide-react";
 import { useId, type ReactNode } from "react";
 import { speedTier } from "@/lib/filters";
+import { googleMapsUrl, wazeUrl } from "@/lib/geo";
 import { OPERATORS_BY_ID } from "@/lib/stations";
-import type { ConnectorStatus } from "@/lib/types";
+import type { ConnectorStatus, LatLng } from "@/lib/types";
 
 const STATUS_STYLES: Record<ConnectorStatus, { label: string; className: string }> = {
   disponible: { label: "Disponible", className: "bg-green-100 text-green-800" },
@@ -43,6 +44,29 @@ export function SpeedBadge({ powerKw }: { powerKw: number | null }) {
   const tier = speedTier(powerKw);
   const { label, className } = tier ? SPEED_STYLES[tier] : UNKNOWN_SPEED;
   return <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${className}`}>{label}</span>;
+}
+
+export function NavigateButtons({ to }: { to: LatLng }) {
+  return (
+    <div className="grid grid-cols-2 gap-2">
+      <a
+        href={wazeUrl(to)}
+        target="_blank"
+        rel="noreferrer"
+        className="flex items-center justify-center gap-1.5 rounded-xl bg-[#33ccff] py-2.5 text-sm font-semibold text-gray-900 hover:brightness-95"
+      >
+        <Navigation className="h-4 w-4" /> Ir con Waze
+      </a>
+      <a
+        href={googleMapsUrl(to)}
+        target="_blank"
+        rel="noreferrer"
+        className="flex items-center justify-center gap-1.5 rounded-xl border border-gray-200 bg-white py-2.5 text-sm font-semibold text-gray-800 hover:bg-gray-50"
+      >
+        <MapPinned className="h-4 w-4" /> Google Maps
+      </a>
+    </div>
+  );
 }
 
 export function Sheet({

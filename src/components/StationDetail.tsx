@@ -2,12 +2,12 @@
 
 import { ChevronLeft, Clock, ExternalLink, Flag, Info, MapPin, Navigation, Plug } from "lucide-react";
 import { REASON_LABELS } from "@/lib/community";
-import { etaMinutes, directionsUrl } from "@/lib/geo";
+import { etaMinutes } from "@/lib/geo";
 import type { StationView } from "@/lib/filters";
 import { connectorLabel, formatCop, formatKm } from "@/lib/format";
 import type { Connector } from "@/lib/types";
 import { sessionConnectorId, useAppDispatch, useAppState } from "./app-state";
-import { OperatorBadge, SpeedBadge, StatusBadge } from "./ui";
+import { NavigateButtons, OperatorBadge, SpeedBadge, StatusBadge } from "./ui";
 
 interface Props {
   view: StationView;
@@ -60,15 +60,9 @@ export function StationDetail({ view, onReserve, onReport }: Props) {
           )}
         </div>
 
+        <NavigateButtons to={station} />
+
         <div className="flex flex-wrap gap-x-4 gap-y-1">
-          <a
-            href={directionsUrl(station)}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-700"
-          >
-            <Navigation className="h-4 w-4" /> Cómo llegar
-          </a>
           <a
             href={station.source.url}
             target="_blank"

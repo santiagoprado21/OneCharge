@@ -21,6 +21,11 @@ export function etaMinutes(km: number): number {
   return Math.max(1, Math.round(((km * 1.3) / AVERAGE_CITY_SPEED_KMH) * 60));
 }
 
-export function directionsUrl(to: LatLng): string {
+/** En el celular abre la app de Waze directo en navegación; en el computador abre Waze en la web. */
+export function wazeUrl(to: LatLng): string {
+  return `https://waze.com/ul?ll=${to.lat},${to.lng}&navigate=yes`;
+}
+
+export function googleMapsUrl(to: LatLng): string {
   return `https://www.google.com/maps/dir/?api=1&destination=${to.lat},${to.lng}`;
 }
