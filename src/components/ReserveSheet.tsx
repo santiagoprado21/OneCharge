@@ -4,7 +4,7 @@ import { CreditCard, Info, Timer } from "lucide-react";
 import { useState } from "react";
 import { DEMO_BATTERY_KWH, PAYMENT_METHODS, RESERVATION_FEE, RESERVATION_MARGIN_MIN } from "@/lib/config";
 import { distanceKm, etaMinutes } from "@/lib/geo";
-import { connectorLabel, formatCop } from "@/lib/format";
+import { connectorLabel, formatCop, formatMinutes } from "@/lib/format";
 import { findConnector, useAppDispatch, useAppState } from "./app-state";
 import { OperatorBadge, Sheet, SpeedBadge } from "./ui";
 
@@ -57,7 +57,7 @@ export function ReserveSheet({ stationId, connectorId, onClose }: Props) {
         <div className="text-sm">
           <p className="font-semibold text-brand-900">Te guardamos el cargador {holdMin} min</p>
           <p className="text-brand-800">
-            Llegada estimada ~{etaMin} min + {RESERVATION_MARGIN_MIN} min de margen.
+            Llegada estimada ~{formatMinutes(etaMin)} + {RESERVATION_MARGIN_MIN} min de margen.
           </p>
         </div>
       </div>

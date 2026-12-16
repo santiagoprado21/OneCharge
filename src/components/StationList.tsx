@@ -3,7 +3,7 @@
 import { Star, Zap } from "lucide-react";
 import type { StationView } from "@/lib/filters";
 import { etaMinutes } from "@/lib/geo";
-import { formatCop, formatKm, formatPower } from "@/lib/format";
+import { formatCop, formatKm, formatMinutes, formatPower } from "@/lib/format";
 import { useAppDispatch, useAppState } from "./app-state";
 import { OperatorBadge } from "./ui";
 
@@ -69,7 +69,7 @@ export function StationList({ views, reservedStationId }: { views: StationView[]
                   <p className="text-xs text-gray-500">{priceEstimated ? "estimado" : "desde"}, por kWh</p>
                 </div>
                 <p className="mt-1 text-xs text-gray-500">
-                  {formatKm(distanceKm)} · ~{etaMinutes(distanceKm)} min ·{" "}
+                  {formatKm(distanceKm)} · ~{formatMinutes(etaMinutes(distanceKm))} ·{" "}
                   {maxPower === null ? "potencia sin confirmar" : `hasta ${formatPower(maxPower)}`}
                   {isMine ? " · Tu reserva" : availableCount === 0 ? " · Sin cupo ahora" : ""}
                   {reported.has(station.id) && <span className="text-red-600"> · Reportada</span>}

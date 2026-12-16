@@ -41,7 +41,9 @@ conectores). Para activar Open Charge Map:
   servicio, azul: tu reserva).
 - Búsqueda y filtros por velocidad (lenta, rápida, ultra), tipo de conector, solo disponibles, precio máximo y
   favoritos.
-- Orden por cercanía, precio o potencia.
+- Orden por cercanía, precio o potencia, usando tu ubicación real: se pide al terminar la bienvenida (o con “Mi
+  ubicación”), arranca sola si ya diste permiso y te sigue mientras te mueves. El navegador solo la entrega en
+  páginas https (sirve en Vercel y en `localhost`, no al abrir la IP del computador desde el celular).
 - Cómo llegar con Waze o Google Maps desde cada estación y desde la reserva.
 - Reserva: el cargador se guarda durante el tiempo estimado de llegada más 5 minutos de margen. La tarifa de reserva
   se descuenta del total de la carga y no se reembolsa si cancelas o no llegas.

@@ -14,6 +14,13 @@ export function formatKm(km: number): string {
   return km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1)} km`;
 }
 
+export function formatMinutes(min: number): string {
+  if (min < 60) return `${min} min`;
+  const h = Math.floor(min / 60);
+  const m = min % 60;
+  return h >= 5 || m === 0 ? `${Math.round(min / 60)} h` : `${h} h ${m} min`;
+}
+
 export function formatPower(kw: number | null): string {
   if (kw === null) return "potencia sin confirmar";
   return `${Number.isInteger(kw) ? kw : kw.toFixed(1)} kW`;

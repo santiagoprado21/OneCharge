@@ -4,7 +4,7 @@ import { ChevronLeft, Clock, ExternalLink, Flag, Info, MapPin, Navigation, Plug,
 import { REASON_LABELS } from "@/lib/community";
 import { etaMinutes } from "@/lib/geo";
 import type { StationView } from "@/lib/filters";
-import { connectorLabel, formatCop, formatKm } from "@/lib/format";
+import { connectorLabel, formatCop, formatKm, formatMinutes } from "@/lib/format";
 import type { Connector } from "@/lib/types";
 import { sessionConnectorId, useAppDispatch, useAppState } from "./app-state";
 import { NavigateButtons, OperatorBadge, SpeedBadge, StatusBadge } from "./ui";
@@ -68,7 +68,7 @@ export function StationDetail({ view, onReserve, onReport }: Props) {
 
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-gray-600">
           <span className="flex items-center gap-1">
-            <Navigation className="h-3.5 w-3.5" /> {formatKm(distanceKm)} · ~{etaMinutes(distanceKm)} min
+            <Navigation className="h-3.5 w-3.5" /> {formatKm(distanceKm)} · ~{formatMinutes(etaMinutes(distanceKm))}
           </span>
           {station.hours && (
             <span className="flex items-center gap-1">

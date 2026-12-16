@@ -4,6 +4,7 @@ import { CircleHelp, History, LocateFixed, MapPinPlus, Moon, Sun, Zap } from "lu
 import dynamic from "next/dynamic";
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { DEFAULT_FILTERS, applyFilters, type StationView } from "@/lib/filters";
+import { distanceKm } from "@/lib/geo";
 import { CITY, DATA_GENERATED_AT, DATA_SOURCES, OPERATORS_BY_ID } from "@/lib/stations";
 import type { Connector, LatLng } from "@/lib/types";
 import { AppStateProvider, useAppDispatch, useAppState } from "./app-state";
@@ -12,12 +13,14 @@ import { FilterPanel } from "./FilterPanel";
 import { HistoryView } from "./HistoryView";
 import { useLiveAvailability, useReservationExpiry } from "./hooks";
 import { InstallBanner } from "./InstallBanner";
+import { LocationNotice } from "./LocationNotice";
 import { ONBOARDING_STORAGE_KEY, Onboarding } from "./Onboarding";
 import { ReserveSheet } from "./ReserveSheet";
 import { SessionPanel } from "./SessionPanel";
 import { StationDetail } from "./StationDetail";
 import { StationList } from "./StationList";
 import { SNAP_FRACTION, isDesktop, useBottomSheet } from "./use-bottom-sheet";
+import { LOCATION_MESSAGES, useGeolocation } from "./use-geolocation";
 import { useTheme } from "./use-theme";
 
 const StationMap = dynamic(() => import("./StationMap"), {
@@ -50,8 +53,12 @@ function AppShell() {
   const sheetRef = useRef<HTMLElement>(null);
   const { snap, setSnap, dragHandlers } = useBottomSheet(rootRef, sheetRef);
   const contentRef = useRef<HTMLDivElement>(null);
-  const [locating, setLocating] = useState(false);
-  const [locationError, setLocationError] = useState<string | null>(null);
+  const geo = useGeolocation();
+  const locationMessage = LOCATION_MESSAGES[geo.status];
+  const kmFromCity = locatedByGps ? Math.round(distanceKm(userLocation, CITY.center)) : 0;
+  const outsideCity = kmFromCity > CITY.radiusKm * 1.5;
+  /** Fuera de la ciudad no se vuela a la persona: el mapa quedaría vacío. Las distancias sí usan su ubicación. */
+  const recenter = outsideCity ? null : geo.recenter;
 
   useLiveAvailability();
   useReservationExpiry();
@@ -103,6 +110,7 @@ function AppShell() {
   function closeIntro() {
     localStorage.setItem(ONBOARDING_STORAGE_KEY, "1");
     setShowIntro(false);
+    if (geo.status === "idle") geo.locate();
   }
 
   function toggleHistory() {
@@ -113,26 +121,6 @@ function AppShell() {
 
   function openReserve(connector: Connector) {
     if (selectedStationId) setReserving({ stationId: selectedStationId, connectorId: connector.id });
-  }
-
-  function locate() {
-    if (!navigator.geolocation) {
-      setLocationError("Tu navegador no permite obtener la ubicación.");
-      return;
-    }
-    setLocating(true);
-    setLocationError(null);
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setLocating(false);
-        dispatch({ type: "setLocation", location: { lat: pos.coords.latitude, lng: pos.coords.longitude } });
-      },
-      () => {
-        setLocating(false);
-        setLocationError(`No pudimos obtener tu ubicación. Usamos el centro de ${CITY.name}.`);
-      },
-      { enableHighAccuracy: true, timeout: 10_000 },
-    );
   }
 
   return (
@@ -191,6 +179,14 @@ function AppShell() {
           }}
           className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom)] md:pb-0"
         >
+          <LocationNotice
+            status={geo.status}
+            message={locationMessage}
+            kmFromCity={kmFromCity}
+            outsideCity={outsideCity && showingList}
+            showInvite={showingList}
+            onEnable={geo.locate}
+          />
           {selectedView ? (
             <div key={selectedView.station.id} className="animate-fade-in">
               <StationDetail
@@ -231,6 +227,9 @@ function AppShell() {
           selectedId={selectedStationId}
           reservedStationId={reservedStationId}
           userLocation={userLocation}
+          locatedByGps={locatedByGps}
+          accuracyM={geo.accuracy}
+          recenter={recenter}
           bottomInset={mapBottomInset}
           picking={picking}
           onSelect={selectStation}
@@ -258,12 +257,16 @@ function AppShell() {
         >
           <button
             type="button"
-            onClick={locate}
-            disabled={locating}
+            onClick={geo.locate}
+            disabled={geo.status === "locating"}
             className="flex items-center gap-1.5 rounded-full bg-surface px-3 py-2 text-sm font-medium shadow-md hover:bg-gray-50"
           >
-            <LocateFixed className={`h-4 w-4 ${locatedByGps ? "text-brand-600" : "text-gray-600"}`} />
-            {locating ? "Buscando…" : "Mi ubicación"}
+            <LocateFixed
+              className={`h-4 w-4 ${geo.status === "active" ? "text-brand-600" : "text-gray-600"} ${
+                geo.status === "locating" ? "animate-pulse" : ""
+              }`}
+            />
+            {geo.status === "locating" ? "Buscando…" : "Mi ubicación"}
           </button>
           <button
             type="button"
@@ -276,9 +279,6 @@ function AppShell() {
             <MapPinPlus className="h-4 w-4 text-gray-600" />
             Sugerir cargador
           </button>
-          {locationError && (
-            <p className="max-w-56 rounded-lg bg-surface px-3 py-2 text-xs text-gray-600 shadow-md">{locationError}</p>
-          )}
         </div>
       </main>
 
