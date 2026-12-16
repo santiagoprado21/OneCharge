@@ -9,7 +9,7 @@ import { useAppDispatch } from "./app-state";
 import { Sheet } from "./ui";
 
 const inputClass =
-  "w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm outline-none focus:border-emerald-500 focus:bg-white";
+  "w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm outline-none focus:border-brand-500 focus:bg-white";
 
 function Submitted({
   message,
@@ -25,7 +25,7 @@ function Submitted({
   const whatsapp = whatsappUrl(message);
   return (
     <div className="space-y-4">
-      <p className="flex items-center gap-2 font-semibold text-emerald-700">
+      <p className="flex items-center gap-2 font-semibold text-brand-700">
         <CircleCheck className="h-5 w-5" /> ¡Gracias! Lo guardamos.
       </p>
       {whatsapp ? (
@@ -33,7 +33,7 @@ function Submitted({
           href={whatsapp}
           target="_blank"
           rel="noreferrer"
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-3 font-semibold text-white"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 py-3 font-semibold text-white"
         >
           <MessageCircle className="h-5 w-5" /> Enviar por WhatsApp
         </a>
@@ -106,7 +106,7 @@ export function ReportSheet({ station, onClose }: { station: Station; onClose: (
               <label
                 key={r.id}
                 className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 text-sm ${
-                  reason === r.id ? "border-emerald-600 bg-emerald-50" : "border-gray-200"
+                  reason === r.id ? "border-brand-600 bg-brand-50" : "border-gray-200"
                 }`}
               >
                 <input
@@ -114,7 +114,7 @@ export function ReportSheet({ station, onClose }: { station: Station; onClose: (
                   name="reason"
                   checked={reason === r.id}
                   onChange={() => setReason(r.id)}
-                  className="accent-emerald-600"
+                  className="accent-brand-600"
                 />
                 {r.label}
               </label>
@@ -130,7 +130,7 @@ export function ReportSheet({ station, onClose }: { station: Station; onClose: (
               className={inputClass}
             />
           </Field>
-          <button type="submit" className="w-full rounded-xl bg-emerald-600 py-3 font-semibold text-white">
+          <button type="submit" className="w-full rounded-xl bg-brand-600 py-3 font-semibold text-white">
             Enviar reporte
           </button>
         </form>
@@ -174,7 +174,7 @@ export function SuggestSheet({ location, onClose }: { location: LatLng; onClose:
           }}
         >
           <p className="flex items-center gap-2 rounded-xl bg-gray-50 px-3 py-2 text-sm text-gray-600">
-            <MapPin className="h-4 w-4 text-emerald-700" />
+            <MapPin className="h-4 w-4 text-brand-700" />
             Ubicación marcada en el mapa ({location.lat.toFixed(4)}, {location.lng.toFixed(4)})
           </p>
           <Field label="Nombre o lugar">
@@ -206,7 +206,7 @@ export function SuggestSheet({ location, onClose }: { location: LatLng; onClose:
               className={inputClass}
             />
           </Field>
-          <button type="submit" className="w-full rounded-xl bg-emerald-600 py-3 font-semibold text-white">
+          <button type="submit" className="w-full rounded-xl bg-brand-600 py-3 font-semibold text-white">
             Enviar sugerencia
           </button>
         </form>

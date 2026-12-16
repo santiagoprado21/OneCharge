@@ -41,7 +41,7 @@ export function FilterPanel({ onFocusSearch }: { onFocusSearch?: () => void }) {
             onFocus={onFocusSearch}
             onChange={(e) => set({ query: e.target.value })}
             placeholder="Buscar estación, barrio u operador"
-            className="w-full rounded-xl border border-gray-200 bg-gray-50 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-emerald-500 focus:bg-white"
+            className="w-full rounded-xl border border-gray-200 bg-gray-50 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-brand-500 focus:bg-white"
           />
         </label>
         <button
@@ -49,13 +49,13 @@ export function FilterPanel({ onFocusSearch }: { onFocusSearch?: () => void }) {
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
           className={`relative flex items-center gap-1.5 rounded-xl border px-3 text-sm font-medium ${
-            open || activeCount ? "border-emerald-600 text-emerald-700" : "border-gray-200 text-gray-700"
+            open || activeCount ? "border-brand-600 text-brand-700" : "border-gray-200 text-gray-700"
           }`}
         >
           <SlidersHorizontal className="h-4 w-4" />
           Filtros
           {activeCount > 0 && (
-            <span className="ml-0.5 rounded-full bg-emerald-600 px-1.5 text-xs text-white">{activeCount}</span>
+            <span className="ml-0.5 rounded-full bg-brand-600 px-1.5 text-xs text-white">{activeCount}</span>
           )}
         </button>
       </div>
@@ -87,7 +87,7 @@ export function FilterPanel({ onFocusSearch }: { onFocusSearch?: () => void }) {
                   type="button"
                   onClick={() => set({ speeds: toggle(filters.speeds, tier.id) })}
                   className={`rounded-lg border p-2 text-left ${
-                    filters.speeds.includes(tier.id) ? "border-emerald-600 bg-emerald-50" : "border-gray-200"
+                    filters.speeds.includes(tier.id) ? "border-brand-600 bg-brand-50" : "border-gray-200"
                   }`}
                 >
                   <span className="block text-sm font-medium">{tier.label}</span>
@@ -126,7 +126,7 @@ export function FilterPanel({ onFocusSearch }: { onFocusSearch?: () => void }) {
               step={50}
               value={filters.maxPrice}
               onChange={(e) => set({ maxPrice: Number(e.target.value) })}
-              className="w-full accent-emerald-600"
+              className="w-full accent-brand-600"
             />
           </div>
 

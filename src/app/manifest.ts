@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { BRAND_GREEN } from "@/components/BrandMark";
+import { BRAND } from "@/components/BrandMark";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -10,7 +10,7 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/",
     display: "standalone",
     background_color: "#ffffff",
-    theme_color: BRAND_GREEN,
+    theme_color: BRAND.main,
     icons: [
       { src: "/icon/192", sizes: "192x192", type: "image/png" },
       { src: "/icon/512", sizes: "512x512", type: "image/png" },

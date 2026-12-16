@@ -120,7 +120,7 @@ function AppShell() {
         <header className="space-y-3 border-b border-gray-100 px-4 pb-3 pt-1 md:pt-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-linear-to-br from-brand-500 to-brand-700 text-white shadow-sm shadow-brand-600/30">
                 <Zap className="h-5 w-5 fill-white" />
               </span>
               <div>
@@ -173,7 +173,7 @@ function AppShell() {
         {picking && (
           <div className="absolute inset-x-3 top-3 z-[600] mx-auto flex max-w-md items-center justify-between gap-3 rounded-2xl bg-gray-900 px-4 py-3 text-sm text-white shadow-lg">
             <span>Toca el mapa donde está el cargador</span>
-            <button type="button" onClick={() => setPicking(false)} className="font-semibold text-emerald-300">
+            <button type="button" onClick={() => setPicking(false)} className="font-semibold text-brand-300">
               Cancelar
             </button>
           </div>
@@ -186,7 +186,7 @@ function AppShell() {
             disabled={locating}
             className="flex items-center gap-1.5 rounded-full bg-white px-3 py-2 text-sm font-medium shadow-md hover:bg-gray-50"
           >
-            <LocateFixed className={`h-4 w-4 ${locatedByGps ? "text-blue-600" : "text-gray-600"}`} />
+            <LocateFixed className={`h-4 w-4 ${locatedByGps ? "text-brand-600" : "text-gray-600"}`} />
             {locating ? "Buscando…" : "Mi ubicación"}
           </button>
           <button

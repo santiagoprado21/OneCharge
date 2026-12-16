@@ -46,7 +46,7 @@ function ReservedCard({ session }: { session: Extract<Session, { phase: "reserve
     <div className={cardClass}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-blue-700">
+          <p className="flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-brand-700">
             <Timer className="h-3.5 w-3.5" /> Reserva activa
           </p>
           <p className="truncate font-semibold">{station.name}</p>
@@ -59,7 +59,7 @@ function ReservedCard({ session }: { session: Extract<Session, { phase: "reserve
 
       <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-gray-100">
         <div
-          className={`h-full rounded-full transition-[width] ${urgent ? "bg-red-500" : "bg-blue-600"}`}
+          className={`h-full rounded-full transition-[width] ${urgent ? "bg-red-500" : "bg-brand-600"}`}
           style={{ width: `${pct}%` }}
         />
       </div>
@@ -78,7 +78,7 @@ function ReservedCard({ session }: { session: Extract<Session, { phase: "reserve
           onClick={() =>
             dispatch({ type: "startCharging", now: Date.now(), startSoc: 15 + Math.round(Math.random() * 20) })
           }
-          className="flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
+          className="flex items-center justify-center gap-1.5 rounded-xl bg-brand-600 py-2.5 text-sm font-semibold text-white hover:bg-brand-700"
         >
           <BatteryCharging className="h-4 w-4" /> Llegué, cargar
         </button>
@@ -133,7 +133,7 @@ function ChargingCard({ session }: { session: Extract<Session, { phase: "chargin
     <div className={cardClass}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-emerald-700">
+          <p className="flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-brand-700">
             <BatteryCharging className="h-3.5 w-3.5" /> {progress.full ? "Batería llena" : "Cargando"}
           </p>
           <p className="truncate font-semibold">{station.name}</p>
@@ -141,11 +141,11 @@ function ChargingCard({ session }: { session: Extract<Session, { phase: "chargin
             {connectorLabel(connector)} · {formatCop(connector.pricePerKwh)}/kWh
           </p>
         </div>
-        <p className="text-3xl font-bold tabular-nums text-emerald-700">{Math.floor(progress.soc)}%</p>
+        <p className="text-3xl font-bold tabular-nums text-brand-700">{Math.floor(progress.soc)}%</p>
       </div>
 
       <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-gray-100">
-        <div className="h-full rounded-full bg-emerald-500 transition-[width]" style={{ width: `${progress.soc}%` }} />
+        <div className="h-full rounded-full bg-brand-500 transition-[width]" style={{ width: `${progress.soc}%` }} />
       </div>
 
       <dl className="mt-3 grid grid-cols-3 gap-2 text-center">
@@ -184,7 +184,7 @@ function ReceiptCard({ receipt }: { receipt: Receipt }) {
 
   return (
     <div className={cardClass}>
-      <p className="flex items-center gap-1.5 font-semibold text-emerald-700">
+      <p className="flex items-center gap-1.5 font-semibold text-brand-700">
         <CircleCheck className="h-5 w-5" /> Carga finalizada
       </p>
       <p className="text-sm text-gray-600">
@@ -203,7 +203,7 @@ function ReceiptCard({ receipt }: { receipt: Receipt }) {
       <button
         type="button"
         onClick={() => dispatch({ type: "dismissSession" })}
-        className="mt-3 w-full rounded-xl bg-emerald-600 py-2.5 text-sm font-semibold text-white"
+        className="mt-3 w-full rounded-xl bg-brand-600 py-2.5 text-sm font-semibold text-white"
       >
         Listo
       </button>

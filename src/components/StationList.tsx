@@ -19,7 +19,7 @@ export function StationList({ views, reservedStationId }: { views: StationView[]
         <button
           type="button"
           onClick={() => dispatch({ type: "resetFilters" })}
-          className="mt-2 block w-full font-medium text-emerald-700"
+          className="mt-2 block w-full font-medium text-brand-700"
         >
           Limpiar filtros
         </button>
@@ -41,7 +41,7 @@ export function StationList({ views, reservedStationId }: { views: StationView[]
             >
               <div
                 className={`mt-0.5 flex h-10 w-10 shrink-0 flex-col items-center justify-center rounded-xl text-white ${
-                  isMine ? "bg-blue-600" : availableCount > 0 ? "bg-green-600" : "bg-gray-400"
+                  isMine ? "bg-brand-600" : availableCount > 0 ? "bg-green-600" : "bg-gray-400"
                 }`}
               >
                 <Zap className="h-4 w-4" />

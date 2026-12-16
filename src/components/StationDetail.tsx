@@ -65,7 +65,7 @@ export function StationDetail({ view, onReserve, onReport }: Props) {
             href={directionsUrl(station)}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-emerald-700"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-700"
           >
             <Navigation className="h-4 w-4" /> Cómo llegar
           </a>
@@ -126,7 +126,7 @@ export function StationDetail({ view, onReserve, onReport }: Props) {
                 <li
                   key={c.id}
                   className={`rounded-xl border p-3 ${
-                    mine ? "border-blue-300 bg-blue-50" : "border-gray-200"
+                    mine ? "border-brand-300 bg-brand-50" : "border-gray-200"
                   } ${matchingIds.has(c.id) || mine ? "" : "opacity-50"}`}
                 >
                   <div className="flex items-start justify-between gap-2">
@@ -152,7 +152,7 @@ export function StationDetail({ view, onReserve, onReport }: Props) {
                       type="button"
                       disabled={!canReserve}
                       onClick={() => onReserve(c)}
-                      className="mt-3 w-full rounded-lg bg-emerald-600 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500"
+                      className="mt-3 w-full rounded-lg bg-brand-600 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500"
                     >
                       {hasActiveSession ? "Ya tienes una reserva o carga activa" : "Reservar este conector"}
                     </button>

@@ -7,7 +7,7 @@ import type { ConnectorStatus } from "@/lib/types";
 const STATUS_STYLES: Record<ConnectorStatus, { label: string; className: string }> = {
   disponible: { label: "Disponible", className: "bg-green-100 text-green-800" },
   ocupado: { label: "Ocupado", className: "bg-amber-100 text-amber-800" },
-  reservado: { label: "Reservado", className: "bg-blue-100 text-blue-800" },
+  reservado: { label: "Reservado", className: "bg-brand-100 text-brand-800" },
   fuera_de_servicio: { label: "Fuera de servicio", className: "bg-gray-100 text-gray-600" },
 };
 
@@ -102,7 +102,7 @@ export function Chip({
       aria-pressed={active}
       className={`rounded-full border px-3 py-1.5 text-sm font-medium transition-colors ${
         active
-          ? "border-emerald-600 bg-emerald-600 text-white"
+          ? "border-brand-600 bg-brand-600 text-white"
           : "border-gray-200 bg-white text-gray-700 hover:border-gray-300"
       }`}
     >

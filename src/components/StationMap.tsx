@@ -4,6 +4,7 @@ import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import { useEffect, useRef } from "react";
 import { CircleMarker, MapContainer, Marker, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
+import { BRAND } from "@/components/BrandMark";
 import type { StationView } from "@/lib/filters";
 import type { ChargerSuggestion, LatLng } from "@/lib/types";
 
@@ -23,7 +24,7 @@ function pinIcon(state: PinState, count: number, selected: boolean, reservedByMe
   if (cached) return cached;
 
   const size = selected ? 44 : 34;
-  const color = reservedByMe ? "#2563eb" : PIN_COLORS[state];
+  const color = reservedByMe ? BRAND.main : PIN_COLORS[state];
   const label = reservedByMe ? "★" : state === "offline" ? "–" : String(count);
   const icon = L.divIcon({
     className: "",
@@ -127,7 +128,7 @@ export default function StationMap({
       <CircleMarker
         center={[userLocation.lat, userLocation.lng]}
         radius={9}
-        pathOptions={{ color: "#fff", weight: 3, fillColor: "#2563eb", fillOpacity: 1 }}
+        pathOptions={{ color: "#fff", weight: 3, fillColor: BRAND.main, fillOpacity: 1 }}
       />
       {views.map((view) => (
         <Marker

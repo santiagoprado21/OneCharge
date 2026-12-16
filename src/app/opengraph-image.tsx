@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { BrandMark } from "@/components/BrandMark";
+import { BRAND, BrandMark } from "@/components/BrandMark";
 import { CITY, createStations } from "@/lib/stations";
 
 export const size = { width: 1200, height: 630 };
@@ -22,7 +22,7 @@ export default function OpengraphImage() {
           justifyContent: "space-between",
           padding: 72,
           color: "white",
-          background: "linear-gradient(135deg, #064e3b 0%, #047857 55%, #10b981 100%)",
+          background: `linear-gradient(135deg, ${BRAND.night} 0%, ${BRAND.dark} 55%, ${BRAND.light} 100%)`,
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 24 }}>

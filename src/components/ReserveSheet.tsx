@@ -52,11 +52,11 @@ export function ReserveSheet({ stationId, connectorId, onClose }: Props) {
         <SpeedBadge powerKw={connector.powerKw} />
       </div>
 
-      <div className="mb-4 flex gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3">
-        <Timer className="h-5 w-5 shrink-0 text-emerald-700" />
+      <div className="mb-4 flex gap-3 rounded-xl border border-brand-200 bg-brand-50 p-3">
+        <Timer className="h-5 w-5 shrink-0 text-brand-700" />
         <div className="text-sm">
-          <p className="font-semibold text-emerald-900">Te guardamos el cargador {holdMin} min</p>
-          <p className="text-emerald-800">
+          <p className="font-semibold text-brand-900">Te guardamos el cargador {holdMin} min</p>
+          <p className="text-brand-800">
             Llegada estimada ~{etaMin} min + {RESERVATION_MARGIN_MIN} min de margen.
           </p>
         </div>
@@ -68,7 +68,7 @@ export function ReserveSheet({ stationId, connectorId, onClose }: Props) {
           <label
             key={method.id}
             className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 ${
-              paymentMethodId === method.id ? "border-emerald-600 bg-emerald-50" : "border-gray-200"
+              paymentMethodId === method.id ? "border-brand-600 bg-brand-50" : "border-gray-200"
             }`}
           >
             <input
@@ -77,7 +77,7 @@ export function ReserveSheet({ stationId, connectorId, onClose }: Props) {
               value={method.id}
               checked={paymentMethodId === method.id}
               onChange={() => setPaymentMethodId(method.id)}
-              className="accent-emerald-600"
+              className="accent-brand-600"
             />
             <CreditCard className="h-4 w-4 text-gray-500" />
             <span className="text-sm font-medium">{method.label}</span>
@@ -112,7 +112,7 @@ export function ReserveSheet({ stationId, connectorId, onClose }: Props) {
           dispatch({ type: "reserve", stationId, connectorId, paymentMethodId, etaMin, now: Date.now() });
           onClose();
         }}
-        className="w-full rounded-xl bg-emerald-600 py-3 font-semibold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500"
+        className="w-full rounded-xl bg-brand-600 py-3 font-semibold text-white hover:bg-brand-700 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500"
       >
         {!stillAvailable
           ? "Este conector acaba de ocuparse"
