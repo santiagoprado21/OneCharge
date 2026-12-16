@@ -8,8 +8,9 @@
     },
     "radiusKm": 30
   },
-  "generatedAt": "2026-12-16T22:27:52.299Z",
+  "generatedAt": "2026-12-16T22:47:07.441Z",
   "sources": [
+    "Open Charge Map",
     "OpenStreetMap"
   ],
   "stations": [
@@ -26,6 +27,42 @@
       "source": {
         "name": "OpenStreetMap",
         "url": "https://www.openstreetmap.org/node/10782549305"
+      }
+    },
+    {
+      "id": "ocm-475127",
+      "name": "Prados del norte",
+      "operator": "Terpel Voltex",
+      "address": "Calle 34 Norte",
+      "lat": 3.470500351017577,
+      "lng": -76.519911772189,
+      "hours": null,
+      "usageCost": null,
+      "connectors": [
+        {
+          "type": "CCS2",
+          "powerKw": 60,
+          "operational": true
+        },
+        {
+          "type": "CCS2",
+          "powerKw": 60,
+          "operational": true
+        },
+        {
+          "type": "J1772",
+          "powerKw": 7,
+          "operational": true
+        },
+        {
+          "type": "Tipo 2",
+          "powerKw": 7,
+          "operational": true
+        }
+      ],
+      "source": {
+        "name": "Open Charge Map",
+        "url": "https://openchargemap.org/site/poi/details/475127"
       }
     },
     {
@@ -59,6 +96,42 @@
       }
     },
     {
+      "id": "ocm-475126",
+      "name": "Palmeto Plaza",
+      "operator": "Terpel Voltex",
+      "address": "Calle 10",
+      "lat": 3.412609932097112,
+      "lng": -76.5373652742121,
+      "hours": null,
+      "usageCost": "1600",
+      "connectors": [
+        {
+          "type": "CCS1",
+          "powerKw": 60,
+          "operational": true
+        },
+        {
+          "type": "CCS2",
+          "powerKw": 60,
+          "operational": true
+        },
+        {
+          "type": "J1772",
+          "powerKw": 7,
+          "operational": true
+        },
+        {
+          "type": "Tipo 2",
+          "powerKw": 7,
+          "operational": true
+        }
+      ],
+      "source": {
+        "name": "Open Charge Map",
+        "url": "https://openchargemap.org/site/poi/details/475126"
+      }
+    },
+    {
       "id": "osm-node-13009958098",
       "name": "Punto de carga Primax Acopio (Yumbo)",
       "operator": null,
@@ -71,6 +144,47 @@
       "source": {
         "name": "OpenStreetMap",
         "url": "https://www.openstreetmap.org/node/13009958098"
+      }
+    },
+    {
+      "id": "ocm-475123",
+      "name": "Voltex Terpel paso ancho",
+      "operator": "Terpel Voltex",
+      "address": "Carrera 80A",
+      "lat": 3.385760948386192,
+      "lng": -76.53814290409059,
+      "hours": null,
+      "usageCost": null,
+      "connectors": [
+        {
+          "type": "CCS1",
+          "powerKw": 60,
+          "operational": true
+        },
+        {
+          "type": "CCS1",
+          "powerKw": 60,
+          "operational": true
+        },
+        {
+          "type": "CCS2",
+          "powerKw": 60,
+          "operational": true
+        },
+        {
+          "type": "CCS2",
+          "powerKw": 60,
+          "operational": true
+        },
+        {
+          "type": "Sin datos",
+          "powerKw": 60,
+          "operational": true
+        }
+      ],
+      "source": {
+        "name": "Open Charge Map",
+        "url": "https://openchargemap.org/site/poi/details/475123"
       }
     },
     {
@@ -116,6 +230,37 @@
       "source": {
         "name": "OpenStreetMap",
         "url": "https://www.openstreetmap.org/node/10047349917"
+      }
+    },
+    {
+      "id": "ocm-497797",
+      "name": "Estacion Carga Electrica Dorado",
+      "operator": null,
+      "address": "Carrera 10 #16-36, Jamundi",
+      "lat": 3.2651451778274634,
+      "lng": -76.53742445631656,
+      "hours": null,
+      "usageCost": "2000 /kwh",
+      "connectors": [
+        {
+          "type": "GB/T",
+          "powerKw": 40,
+          "operational": true
+        },
+        {
+          "type": "CCS2",
+          "powerKw": 40,
+          "operational": true
+        },
+        {
+          "type": "CCS1",
+          "powerKw": 40,
+          "operational": true
+        }
+      ],
+      "source": {
+        "name": "Open Charge Map",
+        "url": "https://openchargemap.org/site/poi/details/497797"
       }
     },
     {

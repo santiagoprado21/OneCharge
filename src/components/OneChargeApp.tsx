@@ -140,7 +140,7 @@ function AppShell() {
 
         <p className="hidden border-t border-gray-100 px-4 py-2 text-[11px] text-gray-400 md:block">
           Ubicaciones reales: {DATA_SOURCES.join(" y ")} (actualizado{" "}
-          {new Date(DATA_GENERATED_AT).toLocaleDateString("es-CO")}). Disponibilidad simulada y precios estimados.
+          {new Date(DATA_GENERATED_AT).toLocaleDateString("es-CO")}). Disponibilidad simulada; precios estimados salvo que el operador los publique.
         </p>
       </aside>
 

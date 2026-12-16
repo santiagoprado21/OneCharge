@@ -1,8 +1,8 @@
 import caliData from "@/data/stations-cali.json";
 import type { Connector, ConnectorStatus, ConnectorType, LatLng, Operator, Station } from "./types";
 
-// Ubicaciones reales (scripts/update-stations.mjs). Ninguna fuente pública publica disponibilidad en vivo
-// ni precios estructurados, así que el estado de los conectores se simula y el precio se estima.
+// Ubicaciones reales (scripts/update-stations.mjs). Ninguna fuente pública publica disponibilidad en vivo,
+// así que el estado de los conectores se simula. El precio se estima salvo que la fuente reporte una tarifa.
 
 interface RawConnector {
   type: string;
@@ -73,6 +73,15 @@ function estimatePrice(powerKw: number | null): number {
   return 2300;
 }
 
+/** Interpreta tarifas en texto libre como "1600", "2000 /kwh" o "$1.600/kWh". */
+function parseReportedPrice(text: string | null): number | null {
+  if (!text || /min|hora|hour|gratis|free/i.test(text)) return null;
+  const match = text.match(/\d{1,3}(?:[.,]\d{3})+|\d+/);
+  if (!match) return null;
+  const value = Number(match[0].replace(/[.,]/g, ""));
+  return value >= 300 && value <= 5000 ? value : null;
+}
+
 function hash(s: string): number {
   let h = 2166136261;
   for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
@@ -88,6 +97,7 @@ function toStation(raw: RawStation): Station {
   const rawConnectors: RawConnector[] = verified
     ? raw.connectors
     : [{ type: "Sin datos", powerKw: null, operational: true }];
+  const reportedPrice = parseReportedPrice(raw.usageCost);
 
   return {
     id: raw.id,
@@ -97,7 +107,7 @@ function toStation(raw: RawStation): Station {
     lat: raw.lat,
     lng: raw.lng,
     hours: raw.hours,
-    usageCost: raw.usageCost,
+    usageCost: reportedPrice === null ? raw.usageCost : null,
     connectorsVerified: verified,
     source: raw.source,
     connectors: rawConnectors.map((c, i): Connector => {
@@ -106,8 +116,8 @@ function toStation(raw: RawStation): Station {
         id,
         type: KNOWN_TYPES.includes(c.type as ConnectorType) ? (c.type as ConnectorType) : "Sin datos",
         powerKw: c.powerKw,
-        pricePerKwh: estimatePrice(c.powerKw),
-        priceEstimated: true,
+        pricePerKwh: reportedPrice ?? estimatePrice(c.powerKw),
+        priceEstimated: reportedPrice === null,
         status: c.operational ? simulatedStatus(id) : "fuera_de_servicio",
       };
     }),

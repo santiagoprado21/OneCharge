@@ -54,9 +54,21 @@ function parseKw(value) {
   return /\bw\b/i.test(value) && !/kw/i.test(value) ? n / 1000 : n;
 }
 
+const LOWERCASE_WORDS = new Set(["de", "del", "la", "las", "el", "los", "y", "en"]);
+
 function cleanText(value) {
-  const s = value?.toString().trim();
-  return s ? s : null;
+  const s = value?.toString().trim().replace(/\s+/g, " ").replace(/\s+,/g, ",");
+  if (!s) return null;
+  if (s !== s.toUpperCase() || !/\p{L}{4}/u.test(s)) return s;
+  return s
+    .toLowerCase()
+    .split(" ")
+    .map((w, i) => (i > 0 && LOWERCASE_WORDS.has(w) ? w : w.replace(/^\p{L}/u, (c) => c.toUpperCase())))
+    .join(" ");
+}
+
+function cleanOperator(value) {
+  return cleanText(value)?.replace(/\s*\((Colombia|Columbia|CO)\)$/i, "") ?? null;
 }
 
 // ---------- OpenStreetMap ----------
@@ -116,7 +128,7 @@ async function fetchOsm(city) {
           return {
             id: `osm-${el.type}-${el.id}`,
             name: cleanText(tags.name),
-            operator: cleanText(tags.operator) ?? cleanText(tags.brand) ?? cleanText(tags.network),
+            operator: cleanOperator(tags.operator) ?? cleanOperator(tags.brand) ?? cleanOperator(tags.network),
             address: cleanText(street),
             lat: el.lat ?? el.center.lat,
             lng: el.lon ?? el.center.lon,
@@ -168,7 +180,7 @@ async function fetchOcm(city, key) {
 
   return pois.map((poi) => {
     const info = poi.AddressInfo ?? {};
-    const operator = cleanText(poi.OperatorInfo?.Title);
+    const operator = cleanOperator(poi.OperatorInfo?.Title);
     const stationDown = poi.StatusType?.IsOperational === false;
     const connectors = (poi.Connections ?? []).flatMap((c) => {
       const quantity = Math.min(Math.max(c.Quantity ?? 1, 1), 12);
@@ -182,7 +194,7 @@ async function fetchOcm(city, key) {
       id: `ocm-${poi.ID}`,
       name: cleanText(info.Title),
       operator: operator && !/unknown/i.test(operator) ? operator : null,
-      address: cleanText([info.AddressLine1, info.Town].filter(Boolean).join(", ")),
+      address: cleanText([cleanText(info.AddressLine1), cleanText(info.Town)].filter(Boolean).join(", ")),
       lat: info.Latitude,
       lng: info.Longitude,
       hours: cleanText(info.AccessComments),
