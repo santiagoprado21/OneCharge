@@ -6,7 +6,15 @@ import { DEFAULT_LOCATION, PAYMENT_METHODS, RESERVATION_FEE, RESERVATION_MARGIN_
 import { DEFAULT_FILTERS, type Filters } from "@/lib/filters";
 import { connectorLabel } from "@/lib/format";
 import { OPERATORS_BY_ID, createStations } from "@/lib/stations";
-import type { ChargerSuggestion, ConnectorStatus, LatLng, Session, Station, StationReport } from "@/lib/types";
+import type {
+  ChargerSuggestion,
+  ConnectorStatus,
+  LatLng,
+  Receipt,
+  Session,
+  Station,
+  StationReport,
+} from "@/lib/types";
 
 export interface AppState {
   stations: Station[];
@@ -17,6 +25,8 @@ export interface AppState {
   session: Session;
   reports: StationReport[];
   suggestions: ChargerSuggestion[];
+  favorites: string[];
+  history: Receipt[];
 }
 
 export type Action =
@@ -40,10 +50,13 @@ export type Action =
   | { type: "finishCharging"; now: number }
   | { type: "dismissSession" }
   | { type: "addReport"; report: StationReport }
-  | { type: "addSuggestion"; suggestion: ChargerSuggestion };
+  | { type: "addSuggestion"; suggestion: ChargerSuggestion }
+  | { type: "toggleFavorite"; stationId: string };
 
 const STORAGE_KEY = "onecharge:session:v2";
 const COMMUNITY_STORAGE_KEY = "onecharge:community:v1";
+const PERSONAL_STORAGE_KEY = "onecharge:me:v1";
+const HISTORY_LIMIT = 50;
 
 function setConnectorStatus(stations: Station[], connectorId: string, status: ConnectorStatus): Station[] {
   return stations.map((s) =>
@@ -155,25 +168,25 @@ export function appReducer(state: AppState, action: Action): AppState {
       const progress = chargingProgress(connector.powerKw, session.startSoc, session.startedAt, action.now);
       const energyCost = progress.energyKwh * connector.pricePerKwh;
       const payment = PAYMENT_METHODS.find((p) => p.id === session.paymentMethodId);
+      const receipt: Receipt = {
+        stationId: station.id,
+        stationName: station.name,
+        operatorName: OPERATORS_BY_ID[station.operatorId]?.name ?? "",
+        connectorLabel: connectorLabel(connector),
+        energyKwh: progress.energyKwh,
+        pricePerKwh: connector.pricePerKwh,
+        energyCost,
+        reservationFee: RESERVATION_FEE,
+        total: Math.max(energyCost, RESERVATION_FEE),
+        durationMin: progress.elapsedMin,
+        paymentLabel: payment ? `${payment.label} ${payment.detail}` : "",
+        finishedAt: action.now,
+      };
       return {
         ...state,
         stations: setConnectorStatus(state.stations, session.connectorId, "disponible"),
-        session: {
-          phase: "completed",
-          receipt: {
-            stationName: station.name,
-            operatorName: OPERATORS_BY_ID[station.operatorId]?.name ?? "",
-            connectorLabel: connectorLabel(connector),
-            energyKwh: progress.energyKwh,
-            pricePerKwh: connector.pricePerKwh,
-            energyCost,
-            reservationFee: RESERVATION_FEE,
-            total: Math.max(energyCost, RESERVATION_FEE),
-            durationMin: progress.elapsedMin,
-            paymentLabel: payment ? `${payment.label} ${payment.detail}` : "",
-            finishedAt: action.now,
-          },
-        },
+        session: { phase: "completed", receipt },
+        history: [receipt, ...state.history].slice(0, HISTORY_LIMIT),
       };
     }
 
@@ -186,6 +199,14 @@ export function appReducer(state: AppState, action: Action): AppState {
 
     case "addSuggestion":
       return { ...state, suggestions: [action.suggestion, ...state.suggestions] };
+
+    case "toggleFavorite":
+      return {
+        ...state,
+        favorites: state.favorites.includes(action.stationId)
+          ? state.favorites.filter((id) => id !== action.stationId)
+          : [action.stationId, ...state.favorites],
+      };
   }
 }
 
@@ -203,6 +224,10 @@ function initialState(): AppState {
     reports: [],
     suggestions: [],
   });
+  const personal = loadJson<Pick<AppState, "favorites" | "history">>(PERSONAL_STORAGE_KEY, {
+    favorites: [],
+    history: [],
+  });
   const fresh: AppState = {
     stations: createStations(),
     filters: DEFAULT_FILTERS,
@@ -212,6 +237,8 @@ function initialState(): AppState {
     session: { phase: "idle" },
     reports: community.reports,
     suggestions: community.suggestions,
+    favorites: personal.favorites,
+    history: personal.history,
   };
   const session = loadJson<Session>(STORAGE_KEY, { phase: "idle" });
   if (session.phase !== "reserved" && session.phase !== "charging") return { ...fresh, session };
@@ -237,6 +264,13 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       JSON.stringify({ reports: state.reports, suggestions: state.suggestions }),
     );
   }, [state.reports, state.suggestions]);
+
+  useEffect(() => {
+    localStorage.setItem(
+      PERSONAL_STORAGE_KEY,
+      JSON.stringify({ favorites: state.favorites, history: state.history }),
+    );
+  }, [state.favorites, state.history]);
 
   return (
     <StateContext.Provider value={state}>

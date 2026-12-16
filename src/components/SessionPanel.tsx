@@ -1,16 +1,16 @@
 "use client";
 
-import { BatteryCharging, CircleCheck, Timer, TriangleAlert } from "lucide-react";
-import { useState } from "react";
+import { BatteryCharging, CircleCheck, Timer, TriangleAlert, Zap } from "lucide-react";
+import { useState, type CSSProperties } from "react";
 import { chargingProgress } from "@/lib/charging";
-import { CHARGING_TIME_SCALE, RESERVATION_FEE, SIMULATION_FALLBACK_KW } from "@/lib/config";
-import { connectorLabel, formatCop, formatCountdown } from "@/lib/format";
+import { CHARGING_TIME_SCALE, KM_PER_KWH, RESERVATION_FEE, SIMULATION_FALLBACK_KW } from "@/lib/config";
+import { connectorLabel, formatCop, formatCountdown, formatPower } from "@/lib/format";
 import type { Receipt, Session } from "@/lib/types";
 import { findConnector, useAppDispatch, useAppState } from "./app-state";
 import { useNow } from "./hooks";
 import { NavigateButtons } from "./ui";
 
-const cardClass = "w-full rounded-2xl border border-gray-200 bg-white p-4 shadow-lg";
+const cardClass = "w-full rounded-2xl border border-gray-200 bg-surface p-4 shadow-lg";
 
 export function SessionPanel() {
   const { session } = useAppState();
@@ -71,7 +71,7 @@ function ReservedCard({ session }: { session: Extract<Session, { phase: "reserve
           onClick={() =>
             dispatch({ type: "startCharging", now: Date.now(), startSoc: 15 + Math.round(Math.random() * 20) })
           }
-          className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-brand-600 py-2.5 text-sm font-semibold text-white hover:bg-brand-700"
+          className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-brand-600 py-2.5 text-sm font-semibold text-white hover:brightness-110"
         >
           <BatteryCharging className="h-4 w-4" /> Llegué, cargar
         </button>
@@ -121,49 +121,71 @@ function ChargingCard({ session }: { session: Extract<Session, { phase: "chargin
 
   const progress = chargingProgress(connector.powerKw, session.startSoc, session.startedAt, now);
   const cost = progress.energyKwh * connector.pricePerKwh;
+  const kmAdded = Math.round(progress.energyKwh * KM_PER_KWH);
 
   return (
-    <div className={cardClass}>
-      <div className="flex items-start justify-between gap-3">
+    <div className="relative w-full overflow-hidden rounded-3xl bg-linear-to-br from-[#0b1440] via-[#10225f] to-[#1832af] p-5 text-white shadow-2xl shadow-[#0b1440]/40">
+      <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-sky-400/20 blur-3xl" />
+
+      <div className="relative flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-brand-700">
-            <BatteryCharging className="h-3.5 w-3.5" /> {progress.full ? "Batería llena" : "Cargando"}
+          <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-sky-300">
+            {progress.full ? (
+              <CircleCheck className="h-3.5 w-3.5" />
+            ) : (
+              <span className="h-2 w-2 animate-live-dot rounded-full bg-sky-300" />
+            )}
+            {progress.full ? "Batería llena" : "Cargando"}
           </p>
-          <p className="truncate font-semibold">{station.name}</p>
-          <p className="text-sm text-gray-600">
+          <p className="mt-0.5 truncate font-semibold">{station.name}</p>
+          <p className="text-xs text-white/60">
             {connectorLabel(connector)} · {formatCop(connector.pricePerKwh)}/kWh
           </p>
         </div>
-        <p className="text-3xl font-bold tabular-nums text-brand-700">{Math.floor(progress.soc)}%</p>
+        <div className="shrink-0 text-right">
+          <p className="flex items-center justify-end gap-1 text-2xl font-bold tabular-nums">
+            <Zap className="h-5 w-5 fill-sky-300 text-sky-300" />
+            {formatPower(Math.round(progress.currentKw * 10) / 10)}
+          </p>
+          <p className="text-[11px] text-white/60">{progress.full ? "carga detenida" : "potencia en vivo"}</p>
+        </div>
       </div>
 
-      <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-gray-100">
-        <div className="h-full rounded-full bg-brand-500 transition-[width]" style={{ width: `${progress.soc}%` }} />
+      <div className="relative mt-4 flex items-end justify-between gap-3">
+        <p className="text-6xl font-bold leading-none tracking-tight tabular-nums">
+          {Math.floor(progress.soc)}
+          <span className="text-3xl text-white/60">%</span>
+        </p>
+        <p className="rounded-full bg-white/10 px-3 py-1 text-sm font-semibold text-sky-200">
+          +{kmAdded} km de autonomía
+        </p>
       </div>
 
-      <dl className="mt-3 grid grid-cols-3 gap-2 text-center">
-        <div className="rounded-lg bg-gray-50 p-2">
-          <dt className="text-xs text-gray-500">Energía</dt>
-          <dd className="font-semibold tabular-nums">{progress.energyKwh.toFixed(1)} kWh</dd>
+      <div className="relative mt-3 flex items-center" aria-hidden>
+        <div className="h-12 flex-1 rounded-xl border-2 border-white/30 p-1">
+          <div
+            className={`oc-battery-fill h-full rounded-lg ${progress.full ? "oc-battery-fill--full" : "oc-battery-fill--charging"}`}
+            style={{ width: `${Math.max(progress.soc, 4)}%` }}
+          />
         </div>
-        <div className="rounded-lg bg-gray-50 p-2">
-          <dt className="text-xs text-gray-500">Tiempo</dt>
-          <dd className="font-semibold tabular-nums">{Math.floor(progress.elapsedMin)} min</dd>
-        </div>
-        <div className="rounded-lg bg-gray-50 p-2">
-          <dt className="text-xs text-gray-500">Costo</dt>
-          <dd className="font-semibold tabular-nums">{formatCop(cost)}</dd>
-        </div>
+        <div className="ml-1 h-5 w-1.5 rounded-r-sm bg-white/30" />
+      </div>
+
+      <dl className="relative mt-4 grid grid-cols-4 gap-2 text-center">
+        <Metric label="Energía" value={`${progress.energyKwh.toFixed(1)} kWh`} />
+        <Metric label="Tiempo" value={`${Math.floor(progress.elapsedMin)} min`} />
+        <Metric label="Costo" value={formatCop(cost)} />
+        <Metric label="Al 100 %" value={progress.full ? "Lista" : `~${Math.ceil(progress.minutesToFull)} min`} />
       </dl>
 
       <button
         type="button"
         onClick={() => dispatch({ type: "finishCharging", now: Date.now() })}
-        className="mt-3 w-full rounded-xl bg-gray-900 py-2.5 text-sm font-semibold text-white"
+        className="relative mt-4 w-full rounded-xl bg-white py-3 text-sm font-semibold text-[#0b1440] hover:bg-white/90"
       >
-        Detener carga y pagar
+        {progress.full ? "Terminar y pagar" : "Detener carga y pagar"}
       </button>
-      <p className="mt-1.5 text-center text-[11px] text-gray-400">
+      <p className="relative mt-2 text-center text-[11px] text-white/50">
         Simulación acelerada: 1 segundo = {CHARGING_TIME_SCALE / 60} min de carga
         {connector.powerKw === null ? `, suponiendo ${SIMULATION_FALLBACK_KW} kW` : ""}
       </p>
@@ -171,17 +193,52 @@ function ChargingCard({ session }: { session: Extract<Session, { phase: "chargin
   );
 }
 
+function Metric({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-xl bg-white/[0.07] px-1 py-2">
+      <dt className="text-[10px] uppercase tracking-wide text-white/50">{label}</dt>
+      <dd className="text-sm font-semibold tabular-nums">{value}</dd>
+    </div>
+  );
+}
+
+const CONFETTI_COLORS = ["#3366ff", "#38bdf8", "#facc15", "#4ade80"];
+const CONFETTI = Array.from({ length: 16 }, (_, i) => ({
+  angle: (i * 360) / 16,
+  distance: 48 + (i % 3) * 22,
+  color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+}));
+
 function ReceiptCard({ receipt }: { receipt: Receipt }) {
   const dispatch = useAppDispatch();
   const extra = receipt.total - receipt.reservationFee;
 
   return (
     <div className={cardClass}>
-      <p className="flex items-center gap-1.5 font-semibold text-brand-700">
-        <CircleCheck className="h-5 w-5" /> Carga finalizada
-      </p>
-      <p className="text-sm text-gray-600">
-        {receipt.stationName} · {receipt.operatorName} · {receipt.connectorLabel}
+      <div className="flex items-center gap-3">
+        <div className="relative shrink-0">
+          <span className="flex h-11 w-11 animate-pop items-center justify-center rounded-full bg-green-600 text-white">
+            <CircleCheck className="h-6 w-6" />
+          </span>
+          {CONFETTI.map((c) => (
+            <span
+              key={c.angle}
+              className="oc-confetti"
+              style={{ "--a": `${c.angle}deg`, "--d": `${c.distance}px`, "--c": c.color } as CSSProperties}
+            />
+          ))}
+        </div>
+        <div className="min-w-0">
+          <p className="font-semibold">¡Carga lista!</p>
+          <p className="truncate text-sm text-gray-600">
+            {receipt.stationName} · {receipt.operatorName} · {receipt.connectorLabel}
+          </p>
+        </div>
+      </div>
+
+      <p className="mt-3 rounded-xl bg-brand-50 px-3 py-2 text-sm text-brand-800">
+        Sumaste <strong>~{Math.round(receipt.energyKwh * KM_PER_KWH)} km</strong> de autonomía. Quedó guardada en tu
+        actividad.
       </p>
 
       <dl className="mt-3 space-y-1 text-sm">
@@ -218,7 +275,7 @@ function ExpiredCard({ stationName }: { stationName: string }) {
       <button
         type="button"
         onClick={() => dispatch({ type: "dismissSession" })}
-        className="mt-3 w-full rounded-xl bg-gray-900 py-2.5 text-sm font-semibold text-white"
+        className="mt-3 w-full rounded-xl bg-gray-900 py-2.5 text-sm font-semibold text-surface"
       >
         Entendido
       </button>

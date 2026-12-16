@@ -8,6 +8,10 @@ export interface ChargingProgress {
   soc: number;
   elapsedMin: number;
   full: boolean;
+  /** Potencia que está entrando en este momento. */
+  currentKw: number;
+  /** Minutos de carga (simulados) que faltan para llegar al 100 %. */
+  minutesToFull: number;
 }
 
 /** Simula la carga: potencia completa hasta 80 % y luego reducida, como en la vida real. */
@@ -34,10 +38,15 @@ export function chargingProgress(
   }
 
   const soc = Math.min(100, startSoc + energyKwh / kwhPerSoc);
+  const full = soc >= 100;
+  const remainingFastKwh = Math.max(0, fastKwh - energyKwh);
+  const remainingSlowKwh = Math.max(0, slowKwh - Math.max(0, energyKwh - fastKwh));
   return {
     energyKwh,
     soc,
     elapsedMin: elapsedH * 60,
-    full: soc >= 100,
+    full,
+    currentKw: full ? 0 : soc < TAPER_SOC ? powerKw : slowPower,
+    minutesToFull: (remainingFastKwh / powerKw + remainingSlowKwh / slowPower) * 60,
   };
 }

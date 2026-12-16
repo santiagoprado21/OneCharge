@@ -1,6 +1,6 @@
 "use client";
 
-import { Search, SlidersHorizontal, X } from "lucide-react";
+import { Search, SlidersHorizontal, Star, X } from "lucide-react";
 import { useState } from "react";
 import {
   CONNECTOR_TYPES,
@@ -41,7 +41,7 @@ export function FilterPanel({ onFocusSearch }: { onFocusSearch?: () => void }) {
             onFocus={onFocusSearch}
             onChange={(e) => set({ query: e.target.value })}
             placeholder="Buscar estación, barrio u operador"
-            className="w-full rounded-xl border border-gray-200 bg-gray-50 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-brand-500 focus:bg-white"
+            className="w-full rounded-xl border border-gray-200 bg-gray-50 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-brand-500 focus:bg-surface"
           />
         </label>
         <button
@@ -60,7 +60,12 @@ export function FilterPanel({ onFocusSearch }: { onFocusSearch?: () => void }) {
         </button>
       </div>
 
-      <div className="flex gap-2 overflow-x-auto pb-0.5">
+      <div className="flex gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none]">
+        <Chip active={filters.favoritesOnly} onClick={() => set({ favoritesOnly: !filters.favoritesOnly })}>
+          <span className="flex items-center gap-1">
+            <Star className={`h-3.5 w-3.5 ${filters.favoritesOnly ? "fill-current" : ""}`} /> Favoritos
+          </span>
+        </Chip>
         <Chip active={filters.onlyAvailable} onClick={() => set({ onlyAvailable: !filters.onlyAvailable })}>
           Disponibles ahora
         </Chip>
@@ -141,7 +146,7 @@ export function FilterPanel({ onFocusSearch }: { onFocusSearch?: () => void }) {
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="rounded-lg bg-gray-900 px-3 py-1.5 text-sm font-medium text-white"
+              className="rounded-lg bg-gray-900 px-3 py-1.5 text-sm font-medium text-surface"
             >
               Listo
             </button>
@@ -157,7 +162,7 @@ export function FilterPanel({ onFocusSearch }: { onFocusSearch?: () => void }) {
             type="button"
             onClick={() => set({ sort: opt.id })}
             className={`rounded-md px-2 py-0.5 ${
-              filters.sort === opt.id ? "bg-gray-900 text-white" : "text-gray-600 hover:bg-gray-100"
+              filters.sort === opt.id ? "bg-gray-900 text-surface" : "text-gray-600 hover:bg-gray-100"
             }`}
           >
             {opt.label}

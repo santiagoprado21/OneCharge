@@ -26,12 +26,16 @@ function pinIcon(state: PinState, count: number, selected: boolean, reservedByMe
   const size = selected ? 44 : 34;
   const color = reservedByMe ? BRAND.main : PIN_COLORS[state];
   const label = reservedByMe ? "★" : state === "offline" ? "–" : String(count);
+  const pulse = reservedByMe || state === "available";
   const icon = L.divIcon({
     className: "",
     iconSize: [size, size],
     iconAnchor: [size / 2, size],
-    html: `<div class="oc-pin${selected ? " oc-pin--selected" : ""}" style="--pin:${color};width:${size}px;height:${size}px">
-      <span>${label}</span>
+    html: `<div class="oc-pin-wrap" style="--pin:${color};width:${size}px;height:${size}px">
+      ${pulse ? '<span class="oc-pulse"></span>' : ""}
+      <div class="oc-pin${selected ? " oc-pin--selected" : ""}" style="width:${size}px;height:${size}px">
+        <span>${label}</span>
+      </div>
     </div>`,
   });
   iconCache.set(key, icon);

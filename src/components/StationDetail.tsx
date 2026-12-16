@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, Clock, ExternalLink, Flag, Info, MapPin, Navigation, Plug } from "lucide-react";
+import { ChevronLeft, Clock, ExternalLink, Flag, Info, MapPin, Navigation, Plug, Star } from "lucide-react";
 import { REASON_LABELS } from "@/lib/community";
 import { etaMinutes } from "@/lib/geo";
 import type { StationView } from "@/lib/filters";
@@ -18,9 +18,10 @@ interface Props {
 const reportDate = new Intl.DateTimeFormat("es-CO", { dateStyle: "short", timeStyle: "short" });
 
 export function StationDetail({ view, onReserve, onReport }: Props) {
-  const { session, reports } = useAppState();
+  const { session, reports, favorites } = useAppState();
   const dispatch = useAppDispatch();
   const { station, distanceKm } = view;
+  const isFavorite = favorites.includes(station.id);
   const stationReports = reports.filter((r) => r.stationId === station.id);
   const myConnectorId = sessionConnectorId(session);
   const hasActiveSession = myConnectorId !== null;
@@ -28,13 +29,29 @@ export function StationDetail({ view, onReserve, onReport }: Props) {
 
   return (
     <div className="pb-4">
-      <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-gray-100 bg-white px-2 py-2">
+      <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-gray-100 bg-surface px-2 py-2">
         <button
           type="button"
           onClick={() => dispatch({ type: "select", stationId: null })}
           className="flex items-center gap-1 rounded-lg px-2 py-1 text-sm text-gray-600 hover:bg-gray-100"
         >
           <ChevronLeft className="h-4 w-4" /> Volver
+        </button>
+        <button
+          type="button"
+          onClick={() => dispatch({ type: "toggleFavorite", stationId: station.id })}
+          aria-pressed={isFavorite}
+          className={`ml-auto flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm font-medium transition-colors ${
+            isFavorite
+              ? "border-amber-300 bg-amber-50 text-amber-800"
+              : "border-gray-200 text-gray-600 hover:bg-gray-50"
+          }`}
+        >
+          <Star
+            key={String(isFavorite)}
+            className={`h-4 w-4 ${isFavorite ? "animate-pop fill-amber-400 text-amber-400" : ""}`}
+          />
+          {isFavorite ? "En favoritos" : "Guardar"}
         </button>
       </div>
 
@@ -146,7 +163,7 @@ export function StationDetail({ view, onReserve, onReport }: Props) {
                       type="button"
                       disabled={!canReserve}
                       onClick={() => onReserve(c)}
-                      className="mt-3 w-full rounded-lg bg-brand-600 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500"
+                      className="mt-3 w-full rounded-lg bg-brand-600 py-2 text-sm font-semibold text-white hover:brightness-110 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500"
                     >
                       {hasActiveSession ? "Ya tienes una reserva o carga activa" : "Reservar este conector"}
                     </button>

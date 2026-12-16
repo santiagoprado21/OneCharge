@@ -112,7 +112,7 @@ export function ReserveSheet({ stationId, connectorId, onClose }: Props) {
           dispatch({ type: "reserve", stationId, connectorId, paymentMethodId, etaMin, now: Date.now() });
           onClose();
         }}
-        className="w-full rounded-xl bg-brand-600 py-3 font-semibold text-white hover:bg-brand-700 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500"
+        className="w-full rounded-xl bg-brand-600 py-3 font-semibold text-white hover:brightness-110 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500"
       >
         {!stillAvailable
           ? "Este conector acaba de ocuparse"

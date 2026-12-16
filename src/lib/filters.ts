@@ -15,6 +15,7 @@ export interface Filters {
   speeds: SpeedTier[];
   connectorTypes: ConnectorType[];
   onlyAvailable: boolean;
+  favoritesOnly: boolean;
   maxPrice: number;
   sort: SortKey;
   query: string;
@@ -26,6 +27,7 @@ export const DEFAULT_FILTERS: Filters = {
   speeds: [],
   connectorTypes: [],
   onlyAvailable: false,
+  favoritesOnly: false,
   maxPrice: PRICE_LIMIT,
   sort: "distancia",
   query: "",
@@ -47,6 +49,7 @@ export function countActiveFilters(f: Filters): number {
     f.speeds.length +
     f.connectorTypes.length +
     (f.onlyAvailable ? 1 : 0) +
+    (f.favoritesOnly ? 1 : 0) +
     (f.maxPrice < PRICE_LIMIT ? 1 : 0)
   );
 }

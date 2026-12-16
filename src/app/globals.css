@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
@@ -18,12 +20,157 @@
   --color-brand-800: #1832af;
   --color-brand-900: #1a308a;
   --color-brand-950: #0b1440;
+
+  /* Fondo de paneles y tarjetas; en modo oscuro cambia de blanco a casi negro. */
+  --color-surface: #ffffff;
+
+  --animate-fade-up: fade-up 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-fade-down: fade-down 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-fade-in: fade-in 0.25s ease-out both;
+  --animate-sheet-up: sheet-up 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-pop: pop 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+  --animate-live-dot: live-dot 1.4s ease-in-out infinite;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+  @keyframes fade-down {
+    from {
+      opacity: 0;
+      transform: translateY(-12px);
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes sheet-up {
+    from {
+      transform: translateY(100%);
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.4);
+    }
+  }
+  @keyframes live-dot {
+    50% {
+      opacity: 0.35;
+    }
+  }
+}
+
+/*
+ * Modo oscuro: en vez de repetir dark: en cada componente, se invierte la escala de grises y los tonos
+ * claros de cada paleta. Así bg-gray-50, text-gray-900, bg-brand-50, etc. se adaptan solos.
+ */
+.dark {
+  color-scheme: dark;
+  --color-surface: #0c111d;
+
+  --color-gray-50: #121826;
+  --color-gray-100: #1a2132;
+  --color-gray-200: #252d40;
+  --color-gray-300: #343d52;
+  --color-gray-400: #5b6478;
+  --color-gray-500: #8a93a6;
+  --color-gray-600: #a7afbf;
+  --color-gray-700: #c5cbd6;
+  --color-gray-800: #dce0e8;
+  --color-gray-900: #eef0f5;
+  --color-gray-950: #f8f9fb;
+
+  --color-brand-50: #0f1a3d;
+  --color-brand-100: #142559;
+  --color-brand-200: #1b3280;
+  --color-brand-300: #2747b0;
+  --color-brand-700: #8eb6ff;
+  --color-brand-800: #bcd3ff;
+  --color-brand-900: #d9e6ff;
+
+  --color-green-100: #0f2e1d;
+  --color-green-800: #86efac;
+
+  --color-amber-50: #2a1f08;
+  --color-amber-100: #3a2a0a;
+  --color-amber-200: #5a4210;
+  --color-amber-300: #7a5a14;
+  --color-amber-800: #fcd34d;
+  --color-amber-900: #fde68a;
+
+  --color-red-50: #2a1215;
+  --color-red-200: #5c1f25;
+  --color-red-600: #f87171;
+  --color-red-700: #fca5a5;
+  --color-red-900: #fecaca;
+
+  --color-sky-100: #0b2a3d;
+  --color-sky-800: #7dd3fc;
+  --color-violet-100: #261a47;
+  --color-violet-800: #c4b5fd;
+  --color-slate-100: #1c2433;
+  --color-slate-700: #cbd5e1;
 }
 
 body {
-  background: #ffffff;
-  color: #111827;
+  background: var(--color-surface);
+  color: var(--color-gray-900);
   font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+/* Mapa */
+
+.dark .leaflet-container {
+  background: #0c111d;
+}
+
+.dark .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9) saturate(0.6);
+}
+
+.dark .leaflet-control-attribution {
+  background: rgb(12 17 29 / 0.8) !important;
+  color: #8a93a6;
+}
+
+.dark .leaflet-control-attribution a {
+  color: #8eb6ff;
+}
+
+.dark .leaflet-tooltip {
+  background: #1a2132;
+  border-color: #252d40;
+  color: #eef0f5;
+}
+
+.oc-pin-wrap {
+  position: relative;
+}
+
+.oc-pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: 50% 50% 50% 0;
+  background: var(--pin);
+  animation: oc-ping 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes oc-ping {
+  0% {
+    transform: rotate(-45deg) scale(1);
+    opacity: 0.5;
+  }
+  75%,
+  100% {
+    transform: rotate(-45deg) scale(1.9);
+    opacity: 0;
+  }
 }
 
 .oc-pin {
@@ -48,6 +195,14 @@ body {
 
 .oc-pin--selected {
   box-shadow: 0 0 0 4px rgb(29 78 245 / 0.35), 0 4px 12px rgb(0 0 0 / 0.35);
+  animation: oc-drop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+/* La traslación va en el marco rotado: (-10, -10) equivale a "desde arriba". */
+@keyframes oc-drop {
+  from {
+    transform: rotate(-45deg) translate(-10px, -10px) scale(0.7);
+  }
 }
 
 .oc-pin--suggested {
@@ -57,4 +212,69 @@ body {
 
 .oc-pin--selected span {
   font-size: 16px;
+}
+
+/* Carga */
+
+.oc-battery-fill {
+  position: relative;
+  overflow: hidden;
+  background-image: linear-gradient(90deg, #3366ff, #38bdf8);
+  transition: width 0.5s linear;
+}
+
+.oc-battery-fill--full {
+  background-image: linear-gradient(90deg, #16a34a, #4ade80);
+}
+
+.oc-battery-fill--charging::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.45), transparent);
+  animation: oc-shine 1.6s ease-in-out infinite;
+}
+
+@keyframes oc-shine {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(260%);
+  }
+}
+
+.oc-confetti {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  margin: -4px;
+  border-radius: 2px;
+  background: var(--c);
+  opacity: 0;
+  animation: oc-burst 1s cubic-bezier(0.1, 0.8, 0.3, 1) 0.1s forwards;
+}
+
+@keyframes oc-burst {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--a)) translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateY(calc(-1 * var(--d))) scale(0.5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

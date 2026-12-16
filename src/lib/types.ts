@@ -78,6 +78,7 @@ export interface PaymentMethod {
 }
 
 export interface Receipt {
+  stationId: string;
   stationName: string;
   operatorName: string;
   connectorLabel: string;

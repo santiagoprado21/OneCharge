@@ -61,7 +61,7 @@ export function NavigateButtons({ to }: { to: LatLng }) {
         href={googleMapsUrl(to)}
         target="_blank"
         rel="noreferrer"
-        className="flex items-center justify-center gap-1.5 rounded-xl border border-gray-200 bg-white py-2.5 text-sm font-semibold text-gray-800 hover:bg-gray-50"
+        className="flex items-center justify-center gap-1.5 rounded-xl border border-gray-200 bg-surface py-2.5 text-sm font-semibold text-gray-800 hover:bg-gray-50"
       >
         <MapPinned className="h-4 w-4" /> Google Maps
       </a>
@@ -82,13 +82,16 @@ export function Sheet({
 }) {
   const titleId = useId();
   return (
-    <div className="fixed inset-0 z-[1000] flex items-end justify-center bg-black/40 md:items-center" onClick={onClose}>
+    <div
+      className="fixed inset-0 z-[1000] flex animate-fade-in items-end justify-center bg-black/40 md:items-center"
+      onClick={onClose}
+    >
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         onClick={(e) => e.stopPropagation()}
-        className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white p-5 shadow-xl md:rounded-3xl"
+        className="max-h-[92dvh] w-full max-w-md animate-sheet-up overflow-y-auto rounded-t-3xl bg-surface p-5 shadow-xl md:animate-fade-up md:rounded-3xl"
       >
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>
@@ -124,10 +127,10 @@ export function Chip({
       title={title}
       onClick={onClick}
       aria-pressed={active}
-      className={`rounded-full border px-3 py-1.5 text-sm font-medium transition-colors ${
+      className={`shrink-0 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors ${
         active
           ? "border-brand-600 bg-brand-600 text-white"
-          : "border-gray-200 bg-white text-gray-700 hover:border-gray-300"
+          : "border-gray-200 bg-surface text-gray-700 hover:border-gray-300"
       }`}
     >
       {children}

@@ -39,12 +39,17 @@ conectores). Para activar Open Charge Map:
 
 - Mapa con los cargadores, coloreados por disponibilidad (verde: hay cupo, ámbar: todo ocupado, gris: fuera de
   servicio, azul: tu reserva).
-- Búsqueda y filtros por velocidad (lenta, rápida, ultra), tipo de conector, solo disponibles y precio máximo.
+- Búsqueda y filtros por velocidad (lenta, rápida, ultra), tipo de conector, solo disponibles, precio máximo y
+  favoritos.
 - Orden por cercanía, precio o potencia.
+- Cómo llegar con Waze o Google Maps desde cada estación y desde la reserva.
 - Reserva: el cargador se guarda durante el tiempo estimado de llegada más 5 minutos de margen. La tarifa de reserva
   se descuenta del total de la carga y no se reembolsa si cancelas o no llegas.
-- Carga simulada y acelerada (1 segundo = 1 minuto) con % de batería, kWh, tiempo y costo en tiempo real.
+- Carga simulada y acelerada (1 segundo = 1 minuto): batería animada, potencia en vivo, kWh, costo, kilómetros de
+  autonomía sumados y tiempo para llegar al 100 %.
 - Recibo final con el método de pago elegido (Visa, Nequi o PSE).
+- Favoritos e historial de cargas (“Tu actividad”), guardados en el dispositivo.
+- Bienvenida de 3 pasos en la primera visita (se puede volver a ver con el botón “?”), modo oscuro y animaciones.
 - Reportar problemas de un cargador (no funciona, conectores, precio, ubicación) y sugerir cargadores nuevos
   marcándolos en el mapa. Por ahora se guardan en el dispositivo y se invita a publicarlos en la fuente de los datos.
   Si defines `NEXT_PUBLIC_REPORT_WHATSAPP` (número con indicativo, ej. `573001234567`), aparece un botón para
@@ -62,6 +67,7 @@ conectores). Para activar Open Charge Map:
 - `src/lib/charging.ts`: simulación de la carga.
 - `src/components/app-state.tsx`: estado de la app (reserva, carga, filtros).
 - `src/lib/community.ts`: textos de reportes y sugerencias, y enlace a WhatsApp.
+- `src/lib/theme.ts` y `src/components/use-theme.ts`: modo claro/oscuro.
 - `src/components/`: interfaz (mapa, lista, detalle, reserva, sesión activa, reportes).
 - `src/app/icon.tsx`, `apple-icon.tsx`, `opengraph-image.tsx`, `manifest.ts`: ícono, imagen para compartir y datos
   para instalar la app, generados en el build.

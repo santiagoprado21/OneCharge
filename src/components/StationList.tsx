@@ -1,6 +1,6 @@
 "use client";
 
-import { Zap } from "lucide-react";
+import { Star, Zap } from "lucide-react";
 import type { StationView } from "@/lib/filters";
 import { etaMinutes } from "@/lib/geo";
 import { formatCop, formatKm, formatPower } from "@/lib/format";
@@ -9,13 +9,15 @@ import { OperatorBadge } from "./ui";
 
 export function StationList({ views, reservedStationId }: { views: StationView[]; reservedStationId: string | null }) {
   const dispatch = useAppDispatch();
-  const { reports } = useAppState();
+  const { reports, favorites, filters } = useAppState();
   const reported = new Set(reports.map((r) => r.stationId));
 
   if (!views.length) {
     return (
       <div className="px-4 py-10 text-center text-sm text-gray-500">
-        No hay estaciones con esos filtros.
+        {filters.favoritesOnly && !favorites.length
+          ? "Aún no tienes favoritos. Abre una estación y toca la estrella para guardarla."
+          : "No hay estaciones con esos filtros."}
         <button
           type="button"
           onClick={() => dispatch({ type: "resetFilters" })}
@@ -51,7 +53,12 @@ export function StationList({ views, reservedStationId }: { views: StationView[]
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-start justify-between gap-2">
-                  <p className="truncate font-semibold text-gray-900">{station.name}</p>
+                  <p className="flex min-w-0 items-center gap-1 font-semibold text-gray-900">
+                    {favorites.includes(station.id) && (
+                      <Star className="h-3.5 w-3.5 shrink-0 fill-amber-400 text-amber-400" aria-label="Favorito" />
+                    )}
+                    <span className="truncate">{station.name}</span>
+                  </p>
                   <p className="shrink-0 text-sm font-semibold text-gray-900">
                     {priceEstimated ? "~" : ""}
                     {formatCop(minPrice)}
